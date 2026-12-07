@@ -6,7 +6,7 @@ import {
   settle,
   shot,
 } from '@joewdavies/minigame-kit/playwright';
-import { dataFor, map, markers, MISSES, pixelOf } from '../e2e/peakle';
+import { dataFor, map, MISSES, pixelOf, tapAt as tap } from '../e2e/peakle';
 
 const DAY = '2027-02-10T12:00:00+01:00';
 
@@ -17,12 +17,6 @@ async function open(page: Page, theme: 'light' | 'dark', code: string) {
   );
   await page.goto('./');
   await expect(map(page).locator('.peak-land').first()).toBeAttached();
-}
-
-async function tap(page: Page, code: string, place: (typeof MISSES)[number]) {
-  const count = await markers(page).count();
-  await map(page).click({ position: await pixelOf(page, code, place) });
-  await expect(markers(page)).toHaveCount(count + 1);
 }
 
 /** The hillshade is a separate download: wait until it can be painted. */
@@ -56,6 +50,11 @@ for (const theme of ['light', 'dark'] as const) {
   test(`${theme}: play and lose`, async ({ page }) => {
     await open(page, theme, 'CH');
     await hideToasts(page);
+    await map(page).click({
+      position: await pixelOf(page, 'CH', MISSES[0]!),
+    });
+    await settle(page);
+    await shot(page, `${theme}-pin`);
     for (const place of MISSES.slice(0, 5)) await tap(page, 'CH', place);
     await page.getByText('#5', { exact: true }).waitFor();
     await reliefLoaded(page);

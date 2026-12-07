@@ -26,18 +26,21 @@ export function Help() {
       rules={
         <HowToPlay
           intro={[
-            t("Tap the highest point of today's country. You have 6 taps."),
+            t("Find the highest point of today's country. You have 6 guesses."),
             t(
-              'Each miss shows the distance and direction from your tap to the summit, and how close you were.',
+              'Tap the map to place your pin, tap again to move it, then press Guess.',
+            ),
+            t(
+              'Each miss shows the distance and direction from your pin to the summit, and how close you were.',
             ),
             t(
               'Misses reveal clues: main rivers after 2, relief shading after 4 and the mountain range after 5.',
             ),
             t(
-              'A tap near enough wins: within 15 km, or more in large countries.',
+              'A pin near enough wins: within 15 km, or more in large countries.',
             ),
             t(
-              'By keyboard: select the map, move the crosshair with the arrow keys and press Enter. Plus and minus zoom.',
+              'By keyboard: select the map, move the crosshair with the arrow keys and press Enter to place the pin. Plus and minus zoom.',
             ),
           ]}
           examples={[
@@ -51,6 +54,20 @@ export function Help() {
     />
   );
 }
+
+const TERRAIN_CREDITS = [
+  'ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736',
+  'Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017',
+  'Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich',
+  'Canada terrain data contains information licensed under the Open Government Licence – Canada',
+  'Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers',
+  'Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration',
+  'Mexico terrain data source: INEGI, Continental relief, 2016',
+  'New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)',
+  'Norway terrain data © Kartverket',
+  'United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved',
+  'United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.',
+].join('; ');
 
 function About() {
   const { t } = useLanguage();
@@ -73,11 +90,14 @@ function About() {
         <Anchor href="https://registry.opendata.aws/terrain-tiles/">
           Terrain Tiles
         </Anchor>{' '}
-        (
+        (Mapzen,{' '}
         <Anchor href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
           {t('sources')}
         </Anchor>
         ).
+      </Text>
+      <Text size="xs" c="dimmed" lang="en">
+        {TERRAIN_CREDITS}
       </Text>
       <Text size="sm">
         {t(
@@ -86,12 +106,6 @@ function About() {
       </Text>
       <Text size="sm">
         {t('No accounts, ads or tracking. Your results stay in this browser.')}
-      </Text>
-      <Text size="sm">
-        {t('More maps by Joe Davies:')}{' '}
-        <Anchor href="https://joewdavies.github.io/">
-          joewdavies.github.io
-        </Anchor>
       </Text>
     </>
   );

@@ -14,9 +14,7 @@ link_km: 600
 
 # Natural Earth features drawn as part of a country (ADM0_A3).
 merge:
-  CY: [CYN]
   DK: [GRL]
-  SO: [SOL]
 
 # Names of the insets. The build fails if one is needed and not listed here.
 insets:
@@ -51,7 +49,9 @@ difficulty:
   famous: [AR, CH, CN, FR, GR, IT, JP, NP, RU, TZ]
   # Below this height there is little for the clues to show.
   low_summit_m: 500
-  overrides: {}
+  # Held at their level from before the boundary change of 7 December 2026, so
+  # that the schedule of the live game did not move.
+  overrides: { GE: 2, MA: 1 }
 
 # Natural Earth's lines are coarse, and many summits are on a border: this much
 # outside the outline still counts as in the country.

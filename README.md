@@ -10,8 +10,9 @@ Part of the same family as [Statle](https://github.com/joewdavies/statle) and
 ## How to play
 
 - One country a day, the same for everyone. A new one at local midnight.
-- Tap the map where you think the highest point is. You have six taps.
-- A tap wins within 15 km of the summit, or within 4% of the country's
+- Tap the map where you think the highest point is, tap again to move the pin,
+  then press Guess. You have six guesses.
+- A guess wins within 15 km of the summit, or within 4% of the country's
   bounding-box diagonal if that is more.
 - Each miss shows the distance, the direction to the summit and how close you
   were.
@@ -20,7 +21,8 @@ Part of the same family as [Statle](https://github.com/joewdavies/statle) and
 - Where the summit is on a far-off territory (Spain, Denmark, the Netherlands,
   Portugal, the United States), that territory is drawn as an inset.
 - Pinch or use the buttons to zoom. By keyboard: select the map, move the
-  crosshair with the arrow keys (Shift for bigger steps) and press Enter; `+`,
+  crosshair with the arrow keys (Shift for bigger steps) and press Enter to place the
+  pin; `+`,
   `-` and `0` zoom.
 
 ## Run locally
@@ -83,19 +85,31 @@ when it does.
 The few positions and heights taken from Wikipedia instead of Wikidata are facts
 listed in `overrides.yaml`.
 
-Terrain Tiles attribution: ArcticDEM terrain data DEM(s) were created from
-DigitalGlobe, Inc., imagery; Australia terrain data © Commonwealth of Australia
-(Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs;
-Canada terrain data contains information licensed under the Open Government
-Licence – Canada; Europe terrain data produced using Copernicus data and
-information funded by the European Union - EU-DEM layers; ETOPO1 terrain data
-U.S. National Oceanic and Atmospheric Administration; Mexico terrain data source:
-INEGI, Continental relief, 2016; New Zealand terrain data Copyright 2011 Crown
-copyright (c) Land Information New Zealand and the New Zealand Government (All
-rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data
-© Environment Agency copyright and/or database right 2015; United States 3DEP
-(formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S.
-Geological Survey.
+Borders are Natural Earth's German point of view (see
+[DECISIONS.md](DECISIONS.md)).
+
+Terrain Tiles attribution, as required (the tiles are shaded into small grey
+pictures here):
+
+- ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and
+  funded under National Science Foundation awards 1043681, 1559691, and 1542736;
+- Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+- Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM)
+  Österreich;
+- Canada terrain data contains information licensed under the Open Government
+  Licence – Canada;
+- Europe terrain data produced using Copernicus data and information funded by
+  the European Union - EU-DEM layers;
+- Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric
+  Administration;
+- Mexico terrain data source: INEGI, Continental relief, 2016;
+- New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information
+  New Zealand and the New Zealand Government (All rights reserved);
+- Norway terrain data © Kartverket;
+- United Kingdom terrain data © Environment Agency copyright and/or database
+  right 2015. All rights reserved;
+- United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data
+  courtesy of the U.S. Geological Survey.
 
 The code is under the [Apache 2.0 licence](LICENSE).
 

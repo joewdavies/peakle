@@ -58,10 +58,18 @@ export async function pixelOf(page: Page, code: string, place: LatLon) {
   return { x, y };
 }
 
+export const pin = (page: Page) => page.getByTestId('pin');
+
+export const guessButton = (page: Page) =>
+  page.getByRole('button', { name: /^(Guess|Tipp|Raten)/ });
+
+/** Place the pin there and guess. */
 export async function tapAt(page: Page, code: string, place: LatLon) {
   const position = await pixelOf(page, code, place);
   const taps = await markers(page).count();
   await map(page).click({ position });
+  await expect(pin(page)).toBeVisible();
+  await guessButton(page).click();
   await expect(markers(page)).toHaveCount(taps + 1);
 }
 

@@ -138,7 +138,7 @@ Written by `build.py`. Do not edit.
 | ID | Puncak Jaya | 4884 | Sudirman Range | 1 | 215 | 15 |
 | IE | Carrauntoohil | 1039 | MacGillycuddy's Reeks | 3 | 21 | 21 |
 | IL | Meron | 1208 | Galilee Mountains | 1 | 18 | 5 |
-| IN | Kanchenjunga | 8586 | Himalayas | 1 | 168 | 14 |
+| IN | Kanchenjunga | 8586 | Himalayas | 1 | 169 | 14 |
 | IQ | Cheekha Dar | 3611 | Zagros Mountains | 3 | 52 | 7 |
 | IR | Damavand | 5628 | Alborz | 3 | 97 | 22 |
 | IS | Hvannadalshnúkur | 2110 | Highlands of Iceland | 3 | 25 | 23 |
@@ -160,7 +160,7 @@ Written by `build.py`. Do not edit.
 | LT | Aukštojas Hill | 294 | Belarusian Ridge | 3 | 19 | 18 |
 | LV | Gaiziņkalns | 312 | Vidzeme Upland | 3 | 21 | 14 |
 | LY | Bikku Bitti | 2267 | Tibesti Mountains | 3 | 88 | 12 |
-| MA | Jbel Toubkal | 4167 | High Atlas | 1 | 90 | 12 |
+| MA | Jbel Toubkal | 4167 | High Atlas | 1 | 59 | 16 |
 | MD | Bălănești Hill | 430 |  | 3 | 17 | 19 |
 | ME | Zla Kolata | 2534 | Kollata | 1 | 15 | 22 |
 | MG | Maromokotro | 2876 | Tsaratanana Massif | 2 | 68 | 14 |
@@ -193,7 +193,7 @@ Written by `build.py`. Do not edit.
 | PY | Cerro Tres Kandú | 842 |  | 3 | 50 | 13 |
 | RO | Moldoveanu Peak | 2544 | Făgăraș Mountains | 3 | 36 | 21 |
 | RS | Midžor | 2169 | Balkan Mountains | 3 | 22 | 18 |
-| RU | Mount Elbrus | 5642 | Greater Caucasus | 1 | 376 | 21 |
+| RU | Mount Elbrus | 5642 | Greater Caucasus | 1 | 367 | 21 |
 | RW | Mount Karisimbi | 4507 | Virunga Mountains | 1 | 15 | 31 |
 | SA | Jabal Sawda | 3207 | Asir Mountains | 3 | 110 | 8 |
 | SD | Deriba Caldera | 3042 | Marrah Mountains | 3 | 94 | 8 |
@@ -218,7 +218,7 @@ Written by `build.py`. Do not edit.
 | TT | El Cerro del Aripo | 940 | Northern Range | 1 | 15 | 11 |
 | TW | Yushan Main Peak | 3952 | Yushan Range | 1 | 21 | 17 |
 | TZ | Mount Kilimanjaro | 5895 |  | 1 | 68 | 22 |
-| UA | Hoverla | 2061 | Chornohora | 2 | 62 | 10 |
+| UA | Hoverla | 2061 | Chornohora | 2 | 63 | 11 |
 | UG | Mount Stanley | 5109 | Rwenzori Mountains | 3 | 35 | 14 |
 | US | Denali | 6190 | Alaska Range | 3 | 167 | 39 |
 | UY | Cerro Catedral | 514 | Sierra Carapé | 3 | 29 | 30 |

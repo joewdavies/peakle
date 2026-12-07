@@ -50,7 +50,7 @@ def iso(code: str) -> str:
 class Sources:
     def __init__(self, config: dict, overrides: dict):
         self.config, self.overrides = config, overrides
-        features = load("ne_10m_admin_0_countries.geojson")["features"]
+        features = load("ne_10m_admin_0_countries_deu.geojson")["features"]
         self.by_a3 = {f["properties"]["ADM0_A3"]: f for f in features}
         self.by_a2: dict[str, dict] = {}
         for feature in sorted(features, key=lambda f: shape(f["geometry"]).area):

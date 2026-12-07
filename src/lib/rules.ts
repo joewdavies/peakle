@@ -1,6 +1,10 @@
 // The rules of Peakle: what a tap is worth, and what a miss reveals. Pure, so
 // both the app and the tests use it.
-import { getDistance, getGreatCircleBearing } from 'geolib';
+import {
+  getCompassDirection,
+  type DirectionKey,
+} from '@joewdavies/minigame-kit';
+import { getDistance } from 'geolib';
 import type { CountryData, FrameData, LatLon } from './types';
 
 export const MAX_TAPS = 6;
@@ -24,20 +28,15 @@ export function distanceKm(from: LatLon, to: LatLon) {
   return getDistance(point(from), point(to)) / 1000;
 }
 
-const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
-export type Direction = (typeof DIRECTIONS)[number];
-
-/** The compass point the great circle to `to` sets off in. */
-export function directionTo(from: LatLon, to: LatLon): Direction {
-  const bearing = getGreatCircleBearing(point(from), point(to));
-  return DIRECTIONS[Math.round(bearing / 45) % 8]!;
-}
+/** The compass point from `from` to `to`, as in every game of the family. */
+export const directionTo = (from: LatLon, to: LatLon): DirectionKey =>
+  getCompassDirection(point(from), point(to));
 
 export type Measured = {
   km: number;
   /** 0 to 99 for a miss, 100 for a win. */
   proximity: number;
-  direction: Direction;
+  direction: DirectionKey;
   correct: boolean;
 };
 
