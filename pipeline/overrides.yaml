@@ -1,0 +1,164 @@
+# Corrections to Wikidata. Every entry says why. `qid` takes the names from that
+# Wikidata item; lat, lon and elevation replace the item's own values.
+AO:
+  range:
+    en: Angolan Highlands
+    es: Tierras Altas de Angola
+    fr: Hauts plateaux angolais
+    de: Hochland von Angola
+  range_reason: Wikidata has no range.
+AR:
+  range:
+    en: Andes
+    es: Andes
+    fr: Andes
+    de: Anden
+  range_reason: The Andes says more than "Principal Cordillera".
+AU:
+  qid: Q178167
+  lat: -36.4558
+  lon: 148.2636
+  elevation: 2228
+  reason: Mawson Peak is on Heard Island, an external territory drawn separately by Natural Earth. Mount
+    Kosciuszko is the highest point of Australia itself.
+BD:
+  range:
+    en: Chittagong Hill Tracts
+    es: Colinas de Chittagong
+    fr: Collines de Chittagong
+    de: Chittagong Hill Tracts
+  range_reason: Wikidata has no range.
+BR:
+  range:
+    en: Guiana Highlands
+    es: Macizo de las Guayanas
+    fr: Plateau des Guyanes
+    de: Bergland von Guayana
+  range_reason: Wikidata names only the mountain.
+CI:
+  range: &id001
+    en: Nimba Range
+    es: Montes Nimba
+    fr: Monts Nimba
+    de: Nimbaberge
+  range_reason: Wikidata has no range.
+CM:
+  elevation: 4040
+  reason: Wikipedia and recent surveys give 4040 m, not 4095 m.
+CO:
+  qid: Q578862
+  reason: Wikidata lists both twin summits of the Sierra Nevada de Santa Marta; Pico Cristóbal Colón is
+    the one usually named.
+DK:
+  qid: Q825709
+  lat: 68.9195
+  lon: -29.8985
+  elevation: 3694
+  reason: The highest point of the Kingdom of Denmark is Gunnbjørn Fjeld in Greenland; Møllehøj is the
+    highest in Denmark proper.
+DZ:
+  elevation: 2908
+  reason: Recent surveys give 2908 m for Tahat, not 3003 m.
+GE:
+  range: &id002
+    en: Greater Caucasus
+    es: Gran Cáucaso
+    fr: Grand Caucase
+    de: Großer Kaukasus
+  range_reason: Better known than the Bezengi Wall.
+GN:
+  range: *id001
+  range_reason: Wikidata has no range.
+GY:
+  lat: 5.2006
+  lon: -60.7353
+  elevation: 2772
+  reason: Guyana's highest ground is on the flank of Mount Roraima by the three-country point; the mountain's
+    summit is in Venezuela.
+HN:
+  range:
+    en: Sierra de Celaque
+    es: Sierra de Celaque
+    fr: Sierra de Celaque
+    de: Sierra de Celaque
+  range_reason: Wikidata says "American Cordillera".
+HR:
+  reason: Wikidata's position is the summit (Sinjal); the article's is the middle of the range.
+  range:
+    en: Dinaric Alps
+    es: Alpes Dináricos
+    fr: Alpes dinariques
+    de: Dinarisches Gebirge
+  range_reason: Wikidata names only the mountain.
+ID:
+  range:
+    en: Sudirman Range
+    es: Cordillera Sudirman
+    fr: Chaîne Sudirman
+    de: Sudirmangebirge
+  range_reason: Wikidata has no English name.
+IL:
+  range:
+    en: Galilee Mountains
+    es: Montes de Galilea
+    fr: Monts de Galilée
+    de: Bergland von Galiläa
+  range_reason: Wikidata has no range.
+KE:
+  lat: -0.1521
+  lon: 37.3084
+  reason: Wikidata's position is rounded; this is Batian, the highest peak of Mount Kenya.
+  range: false
+  range_reason: Stands apart from any named range.
+MG:
+  range:
+    en: Tsaratanana Massif
+    es: Macizo de Tsaratanana
+    fr: Massif du Tsaratanana
+    de: Tsaratanana-Massiv
+  range_reason: Wikidata has no range.
+MW:
+  lat: -15.9494
+  lon: 35.5936
+  reason: Sapitwa, the highest peak of the Mulanje Massif, not the middle of the massif.
+  range:
+    en: Mulanje Massif
+    es: Macizo Mulanje
+    fr: Massif Mulanje
+    de: Mulanje-Massiv
+  range_reason: The massif is the range; the summit is Sapitwa.
+  names:
+    en: Sapitwa Peak
+    es: Pico Sapitwa
+    fr: Pic Sapitwa
+    de: Sapitwa Peak
+PT:
+  range: false
+  range_reason: Wikidata says "Mid-Atlantic Ridge", which is no help.
+RS:
+  qid: Q962856
+  lat: 43.3939
+  lon: 22.6817
+  elevation: 2169
+  reason: Wikidata names a summit in Kosovo, which this game treats as its own country. Midžor is the
+    highest point elsewhere in Serbia.
+RU:
+  range: *id002
+  range_reason: Better known than the Bokovoy Range.
+TM:
+  reason: Both positions are on the same ridge; Wikidata's is kept.
+TZ:
+  qid: Q7296
+  lat: -3.0758
+  lon: 37.3533
+  elevation: 5895
+  reason: Named Kilimanjaro, as everyone knows it, at Uhuru Peak.
+  range: false
+  range_reason: Stands apart from any named range.
+ZW:
+  range:
+    en: Eastern Highlands
+    es: Tierras Altas Orientales
+    fr: Hautes Terres de l’Est
+    de: Eastern Highlands
+  range_reason: Wikidata has no range.
