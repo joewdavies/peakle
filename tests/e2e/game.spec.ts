@@ -64,7 +64,8 @@ test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
 test('a tap outside the country is refused, not counted', async ({ page }) => {
   await open(page, 'CH');
   await map(page).click({ position: { x: 3, y: 3 } });
-  await expect(page.getByText('Tap inside the country.').first()).toBeVisible();
+  await map(page).click({ position: { x: 3, y: 3 } });
+  await expect(page.getByText('Tap inside the country.')).toHaveCount(1);
   await expect(markers(page)).toHaveCount(0);
 });
 

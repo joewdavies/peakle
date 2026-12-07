@@ -85,7 +85,12 @@ export function PeakMap({ data, country, taps, clues, result, onTap }: Props) {
       onTap?.({ lat: at.lat, lon: at.lon });
       return;
     }
-    notifications.show({ color: 'red', message: t('Tap inside the country.') });
+    // One id, so repeated taps do not pile up toasts over the map.
+    notifications.show({
+      id: 'outside',
+      color: 'red',
+      message: t('Tap inside the country.'),
+    });
     announce(t('Tap inside the country.'));
   };
 
