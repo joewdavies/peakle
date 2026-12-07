@@ -6,10 +6,12 @@ import {
 } from '@joewdavies/minigame-kit/playwright';
 import {
   dataFor,
+  guessButton,
   map,
   markers,
   MISSES,
   open,
+  pin,
   pixelOf,
   shared,
   tapAt,
@@ -19,7 +21,9 @@ const swiss = dataFor('CH');
 const heading = (page: import('@playwright/test').Page) =>
   page.getByRole('region', { name: 'Game result' }).getByRole('heading');
 
-test('winning on the third tap shares three squares', async ({ page }) => {
+test('winning on the third guess: card and share text agree', async ({
+  page,
+}) => {
   await open(page, 'CH');
   await tapAt(page, 'CH', MISSES[0]!);
   await tapAt(page, 'CH', MISSES[1]!);
@@ -29,19 +33,64 @@ test('winning on the third tap shares three squares', async ({ page }) => {
   await expect(page.getByTestId('summit')).toHaveText('Dufourspitze · 4,634 m');
   await expect(page.getByTestId('spike')).toBeAttached();
   await expect(markers(page)).toHaveCount(3);
+  await expect(page.getByText('3/6', { exact: true })).toBeVisible();
   const lines = (await shared(page)).split('\n');
-  expect(lines[0]).toMatch(/^Peakle #66 3\/6$/);
-  expect(lines[1]).toMatch(/^(🟥|🟨){2}🟩$/u);
-  expect(lines[2]).toBe('joewdavies.github.io/peakle');
+  expect(lines[0]).toBe('Peakle #66 3/6 (100%)');
+  expect(lines[4]).toBe('🟩🟩🟩🟩🟩🎉');
+  expect(lines.at(-1)).toBe('https://joewdavies.github.io/peakle');
 });
 
-test('six misses lose and share X/6', async ({ page }) => {
+test('six misses lose: card and share text agree', async ({ page }) => {
   await open(page, 'CH');
   for (const place of MISSES) await tapAt(page, 'CH', place);
   await expect(heading(page)).toHaveText('Game over');
+  await expect(page.getByText('6/6', { exact: true })).toBeVisible();
   const lines = (await shared(page)).split('\n');
-  expect(lines[0]).toBe('Peakle #66 X/6');
-  expect(lines[1]).toMatch(/^(🟥|🟨){6}$/u);
+  expect(lines[0]).toMatch(/^Peakle #66 6\/6 \(\d+%\)$/);
+  expect(lines.slice(2, 8)).toHaveLength(6);
+});
+
+test('a tap places or moves the pin; only Guess spends a guess', async ({
+  page,
+}) => {
+  await open(page, 'CH');
+  await guessButton(page).click();
+  await expect(
+    page.getByText('Tap the map to place your pin first.'),
+  ).toBeVisible();
+
+  const place = async (at: (typeof MISSES)[number]) =>
+    map(page).click({ position: await pixelOf(page, 'CH', at) });
+  await place(MISSES[0]!);
+  const first = await pin(page).boundingBox();
+  await place(MISSES[1]!);
+  await expect(pin(page)).toHaveCount(1);
+  expect(await pin(page).boundingBox()).not.toEqual(first);
+  await expect(markers(page)).toHaveCount(0);
+  await expect(page.getByText('1 / 6')).toBeVisible();
+
+  await guessButton(page).click();
+  await expect(markers(page)).toHaveCount(1);
+  await expect(pin(page)).toHaveCount(0);
+});
+
+test('a pinch places no pin', async ({ page, browserName, hasTouch }) => {
+  test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
+  await open(page, 'CH');
+  const box = (await map(page).boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: string, spread: number[]) =>
+    session.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: spread.map((dx, id) => ({ x: x + dx, y, id })),
+    });
+  await touch('touchStart', [-20]);
+  await touch('touchStart', [-20, 20]);
+  await touch('touchMove', [-60, 60]);
+  await touch('touchEnd', []);
+  await expect(page.getByRole('button', { name: 'Reset view' })).toBeVisible();
+  await expect(pin(page)).toHaveCount(0);
 });
 
 test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
@@ -66,10 +115,10 @@ test('a tap outside the country is refused, not counted', async ({ page }) => {
   await map(page).click({ position: { x: 3, y: 3 } });
   await map(page).click({ position: { x: 3, y: 3 } });
   await expect(page.getByText('Tap inside the country.')).toHaveCount(1);
-  await expect(markers(page)).toHaveCount(0);
+  await expect(pin(page)).toHaveCount(0);
 });
 
-test('dragging pans the zoomed map without tapping', async ({ page }) => {
+test('dragging pans the zoomed map without placing a pin', async ({ page }) => {
   await open(page, 'CH');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   const box = (await map(page).boundingBox())!;
@@ -78,7 +127,7 @@ test('dragging pans the zoomed map without tapping', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x + 40, y + 20, { steps: 4 });
   await page.mouse.up();
-  await expect(markers(page)).toHaveCount(0);
+  await expect(pin(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset view' }).click();
 });
 
@@ -90,7 +139,7 @@ test('a summit on an inset is won by tapping it', async ({ page }) => {
   await expect(heading(page)).toHaveText('You won!');
 });
 
-test('the keyboard crosshair places a winning tap', async ({ page }) => {
+test('the keyboard crosshair places a winning pin', async ({ page }) => {
   await open(page, 'CH');
   const target = await pixelOf(page, 'CH', swiss.summit);
   const box = (await map(page).boundingBox())!;
@@ -109,6 +158,9 @@ test('the keyboard crosshair places a winning tap', async ({ page }) => {
     await page.keyboard.press(down < 0 ? 'ArrowUp' : 'ArrowDown');
   }
   await expect(page.getByTestId('announcer')).toHaveText(/south/);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('announcer')).toHaveText(/^Pin placed: /);
+  await guessButton(page).focus();
   await page.keyboard.press('Enter');
   await expect(heading(page)).toHaveText('You won!');
 });
@@ -140,7 +192,7 @@ test('a finished game shows its result on reload', async ({ page }) => {
   await page.reload();
   await expect(heading(page)).toHaveText('You won!');
   await expect(map(page)).toHaveCount(0);
-  expect((await shared(page)).split('\n')[0]).toBe('Peakle #66 1/6');
+  expect((await shared(page)).split('\n')[0]).toBe('Peakle #66 1/6 (100%)');
 });
 
 /** Places in Denmark, whose summit is in Greenland. */
@@ -175,7 +227,7 @@ for (const [code, language] of [
       await tapAt(page, code, places[i]!);
       const row = page.getByText(`#${i + 1}`, { exact: true });
       await row.waitFor();
-      await expectWithoutScrolling(page, game, row);
+      await expectWithoutScrolling(page, game, row, guessButton(page));
     }
     await tapAt(page, code, places[5]!);
     const result = page.getByRole('region', {

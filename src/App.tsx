@@ -18,15 +18,16 @@ import {
   getCountryName,
   GuessList,
   Header,
+  ResultShare,
   StatsModal,
   useDailyGame,
   useLanguage,
   type Language,
 } from '@joewdavies/minigame-kit';
+import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Help } from './components/Help';
 import { game, history } from './game';
-import { CompactResultShare } from './kit-shims/compactShare';
 import { loadPuzzle, type Puzzle } from './lib/puzzle';
 import {
   cluesAfter,
@@ -125,9 +126,21 @@ function Game({ day, country, data }: Puzzle) {
   // The last tap reveals no clue of its own: the result shows everything.
   const clues = cluesAfter(over ? guessCount - 1 : guessCount);
 
-  const tap = (place: LatLon) => {
+  // A tap places or moves the pin; only the Guess button spends a guess.
+  const [pin, setPin] = useState<LatLon | null>(null);
+
+  const guess = () => {
     if (over || guessCount >= MAX_TAPS) return;
-    const text = encodeTap(place);
+    if (!pin) {
+      notifications.show({
+        id: 'no-pin',
+        color: 'red',
+        message: t('Tap the map to place your pin first.'),
+      });
+      return;
+    }
+    setPin(null);
+    const text = encodeTap(pin);
     const next = [...guesses];
     next[guessCount] = text;
     setGuesses(next);
@@ -179,11 +192,11 @@ function Game({ day, country, data }: Puzzle) {
                 gameStatus={gameStatus}
                 guessCount={guessCount}
                 share={
-                  <CompactResultShare
+                  <ResultShare
                     history={history}
-                    proximity={(guess) => {
-                      const place = decodeTap(guess);
-                      return place ? measure(place, data).proximity : 0;
+                    measure={(saved) => {
+                      const place = decodeTap(saved);
+                      return place ? measure(place, data) : null;
                     }}
                   />
                 }
@@ -231,7 +244,8 @@ function Game({ day, country, data }: Puzzle) {
             country={name}
             taps={taps}
             clues={clues}
-            onTap={over ? undefined : tap}
+            pin={pin}
+            onTap={over ? undefined : setPin}
           />
           {/* One clue line at a time, to leave room for the latest hint. */}
           {clues.rivers && !hasRivers && !clues.range && (
@@ -249,6 +263,12 @@ function Game({ day, country, data }: Puzzle) {
             </ClueRow>
           )}
         </ClueCard>
+      )}
+
+      {!over && (
+        <Button size="md" fullWidth onClick={guess}>
+          {t('Guess')}
+        </Button>
       )}
 
       <GuessList

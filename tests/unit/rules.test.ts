@@ -9,7 +9,6 @@ import {
   measure,
   winRadiusKm,
 } from '../../src/lib/rules';
-import { buildCompactShareText } from '../../src/kit-shims/compactShare';
 import { country } from './data';
 
 describe('win radius', () => {
@@ -30,7 +29,7 @@ describe('win radius', () => {
   });
 });
 
-describe('great-circle distance and direction', () => {
+describe('distance and direction', () => {
   const paris = { lat: 48.8566, lon: 2.3522 };
   const madrid = { lat: 40.4168, lon: -3.7038 };
 
@@ -41,10 +40,10 @@ describe('great-circle distance and direction', () => {
     expect(directionTo(madrid, paris)).toBe('NE');
   });
 
-  it('sets off along the great circle, over the pole if need be', () => {
-    // From Alaska to Norway the short way starts northwards, not east.
+  it('points along a constant heading, as the other games do', () => {
+    // From Alaska to Norway that is east, not over the pole.
     expect(directionTo({ lat: 64, lon: -150 }, { lat: 61.6, lon: 8.3 })).toBe(
-      'N',
+      'E',
     );
   });
 
@@ -114,31 +113,5 @@ describe('clues', () => {
         [true, true, true],
       ].map(([rivers, relief, range]) => ({ rivers, relief, range })),
     );
-  });
-});
-
-describe('share text', () => {
-  const share = (won: boolean, proximities: number[]) =>
-    buildCompactShareText({
-      name: 'Peakle',
-      puzzle: 42,
-      maxGuesses: 6,
-      won,
-      proximities,
-      url: 'https://joewdavies.github.io/peakle',
-    });
-
-  it('shows one square per tap', () => {
-    expect(share(true, [30, 70, 100])).toBe(
-      'Peakle #42 3/6\n🟥🟨🟩\njoewdavies.github.io/peakle',
-    );
-  });
-
-  it('marks a loss with X', () => {
-    expect(share(false, [1, 2, 3, 4, 5, 99]).split('\n')).toEqual([
-      'Peakle #42 X/6',
-      '🟥🟥🟥🟥🟥🟨',
-      'joewdavies.github.io/peakle',
-    ]);
   });
 });

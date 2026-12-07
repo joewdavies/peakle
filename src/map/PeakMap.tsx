@@ -27,13 +27,23 @@ type Props = {
   /** The country's name in the player's language. */
   country: string;
   taps: Tap[];
+  /** Placed but not yet guessed. */
+  pin?: LatLon | null;
   clues: Clues;
   /** Game over: show the summit, and stop taking taps. */
   result?: boolean;
   onTap?: (place: LatLon) => void;
 };
 
-export function PeakMap({ data, country, taps, clues, result, onTap }: Props) {
+export function PeakMap({
+  data,
+  country,
+  taps,
+  pin,
+  clues,
+  result,
+  onTap,
+}: Props) {
   const { t, language } = useLanguage();
   const id = useId().replace(/:/g, '');
   const box = useRef<HTMLDivElement>(null);
@@ -83,6 +93,7 @@ export function PeakMap({ data, country, taps, clues, result, onTap }: Props) {
         winRadiusKm(data.frames[data.frames.length - 1]!);
     if (at && (at.onLand || wins)) {
       onTap?.({ lat: at.lat, lon: at.lon });
+      announce(`${t('Pin placed')}: ${describe(...screen)}.`);
       return;
     }
     // One id, so repeated taps do not pile up toasts over the map.
@@ -247,8 +258,8 @@ export function PeakMap({ data, country, taps, clues, result, onTap }: Props) {
   const unscale = `scale(${1 / view.k})`;
 
   const label = result
-    ? `${t('Map showing the highest point and your taps:')} ${country}`
-    : `${t('Map of')} ${country}. ${t('Use the arrow keys to move the crosshair and Enter to place it.')}`;
+    ? `${t('Map showing the highest point and your guesses:')} ${country}`
+    : `${t('Map of')} ${country}. ${t('Use the arrow keys to move the crosshair and Enter to place the pin.')}`;
 
   const button = (name: string, icon: React.ReactNode, run: () => void) => (
     <ActionIcon size="lg" variant="default" aria-label={t(name)} onClick={run}>
@@ -356,6 +367,17 @@ export function PeakMap({ data, country, taps, clues, result, onTap }: Props) {
                 </g>
               );
             })}
+
+          {playing && pin && layout.length > 0 && (
+            <g
+              className="peak-pin"
+              transform={`translate(${project(layout, pin).join(',')}) ${unscale}`}
+              data-testid="pin"
+            >
+              <path d="M0,0C-3,-7 -9,-10 -9,-17a9,9 0 1 1 18,0C9,-10 3,-7 0,0Z" />
+              <circle cy={-17} r={3} />
+            </g>
+          )}
 
           {result && summit && (
             <g

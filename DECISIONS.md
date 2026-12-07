@@ -2,15 +2,27 @@
 
 What the brief did not settle, and what was chosen.
 
-## Where the brief and the kit disagreed
+## Changed after review (7 December 2026)
 
-- **Share text.** The brief's example (one square per tap, `X/6` on a loss) is
-  not what the kit builds (`n/6 (%)`, a streak line, five squares per guess,
-  `6/6` on a loss). The brief's was followed, as a shim, with
-  [kit issue #5](https://github.com/joewdavies/minigame-kit/issues/5) to make it
-  a kit option. Squares: green wins, yellow from 70% proximity, red below.
-- The result card, drawn by the kit, still shows `6/6` after a loss, as in the
-  other games. Only the share text says `X`.
+1. **Share text** is the kit's standard format, as in Statle and Trainle, so it
+   agrees with the result card (`6/6` on a loss). The brief's example was wrong.
+   The shim is gone and
+   [kit issue #5](https://github.com/joewdavies/minigame-kit/issues/5) closed.
+2. **Direction** is the kit's `getCompassDirection` (rhumb line), so an arrow
+   means the same in every game. The great-circle request is withdrawn.
+3. **No portfolio link** in About. Cross-promotion is to come from the kit's
+   "More daily games" section.
+4. **Web manifest** added; icons and social images already matched. The kit
+   template has none of them:
+   [kit issue #9](https://github.com/joewdavies/minigame-kit/issues/9).
+5. **Confirm step:** a tap places or moves a pin and Guess spends it. A press
+   that pans or pinches places nothing. The kit has no separate Guess button
+   (it is part of the country picker), so this is the same Mantine button with
+   the kit's word, across the full width. It stays enabled and says what is
+   missing, as the picker does. A pin not yet guessed is lost on reload.
+6. **Borders** are Natural Earth's German point of view (below).
+7. **Elevation credits** are written out in About, in the providers' English
+   wording.
 
 ## Rules
 
@@ -21,12 +33,9 @@ What the brief did not settle, and what was chosen.
   52 km radius.
 - **Proximity:** `1 - distance / farthest tappable point`, capped at 99% for a
   miss. So 0% is as far away as that country allows.
-- **Direction:** the great circle's initial bearing, to eight points. The other
-  games use the rhumb line; the brief asked for great circle.
 - **Taps just outside the outline** (6 px) are accepted, for fingers on coasts.
-  A tap within the win radius always counts, because many summits are on a
+  A pin within the win radius always counts, because many summits are on a
   border that Natural Earth draws coarsely.
-- **A tap counts at once.** There is no confirm step.
 - **Clues** appear after misses 2, 4 and 5. The last tap adds none: the result
   shows everything. A country with no main river says so at miss 2; that line
   gives way to the range name at miss 5, to keep the latest hint on a small
@@ -48,14 +57,23 @@ What the brief did not settle, and what was chosen.
 - **Insets:** Greenland, the Canaries, the Azores, Alaska, and Saba. Saba's frame
   also holds Sint Eustatius and is named for both: Saba alone is smaller than
   the winning circle.
-- Northern Cyprus is drawn with Cyprus, Somaliland with Somalia (Somalia's
-  summit is there) and Greenland with Denmark (the brief).
+- Greenland is drawn with Denmark (the brief). The chosen view already draws
+  Cyprus and Somalia whole (Somalia's summit is in Somaliland).
 
 ## Borders and disputed summits
 
-Natural Earth's default view, which draws control on the ground (so Crimea is
-not drawn in Ukraine, and K2 is inside Pakistan). The About screen says no
-position is implied.
+Statle and the kit's world map use GISCO; Trainle uses Natural Earth's default
+view, which puts Crimea outside Ukraine. Peakle uses Natural Earth's **German
+point of view** (`ne_10m_admin_0_countries_deu`), proposed for the family in
+[kit issue #8](https://github.com/joewdavies/minigame-kit/issues/8). There is no
+"European" file, and this one is close to the usual EU positions: Crimea in
+Ukraine, Cyprus whole, Western Sahara apart from Morocco, K2 inside Pakistan.
+GISCO was not chosen: it has no Kosovo or Taiwan, puts K2 in an area belonging to
+no country, and its terms are non-commercial. The About screen says no position
+is implied.
+
+Georgia and Morocco are held at their earlier difficulty, which the new borders
+would have changed, so that the schedule of the live game did not move.
 
 | Case                   | Used                             | Why                                                        |
 | ---------------------- | -------------------------------- | ---------------------------------------------------------- |
@@ -103,7 +121,4 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
   zooms over the map.
 - Equal-area azimuthal projection for every country; one kind is enough at
   country scale.
-- **Portfolio link.** The brief asks for a link to joewdavies.github.io "the same
-  way Statle does". Statle shows no such link (only GitHub and Buy Me A Coffee,
-  which the kit provides here too), so About has a plain text link.
-- No service worker or install manifest: neither the kit nor the brief asks.
+- No service worker.
