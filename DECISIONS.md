@@ -57,18 +57,18 @@ Natural Earth's default view, which draws control on the ground (so Crimea is
 not drawn in Ukraine, and K2 is inside Pakistan). The About screen says no
 position is implied.
 
-| Case                   | Used                                    | Why                                                        |
-| ---------------------- | --------------------------------------- | ---------------------------------------------------------- |
-| Mont Blanc             | The summit, for France and Italy        | Where the border runs is disputed; the summit is one point |
-| Everest                | Nepal and China                         | Shared                                                     |
-| India                  | Kangchenjunga                           | K2 is claimed but not held                                 |
-| Denmark                | Gunnbjørn Fjeld, Greenland              | The brief                                                  |
-| Australia              | Kosciuszko                              | Mawson Peak is on an external territory                    |
-| France, United Kingdom | Mont Blanc, Ben Nevis                   | Overseas territories are drawn separately                  |
-| Serbia, Kosovo         | Midžor; Gjeravica                       | Kosovo is its own country here; Velika Rudoka is rival     |
-| Myanmar                | Hkakabo Razi                            | Gamlang Razi is sometimes measured higher                  |
-| Syria, Israel          | Mount Hermon; Meron                     | As the sources list them                                   |
-| Cameroon, Algeria      | 4040 m, 2908 m                          | Newer surveys than Wikidata's figures                      |
+| Case                   | Used                             | Why                                                        |
+| ---------------------- | -------------------------------- | ---------------------------------------------------------- |
+| Mont Blanc             | The summit, for France and Italy | Where the border runs is disputed; the summit is one point |
+| Everest                | Nepal and China                  | Shared                                                     |
+| India                  | Kangchenjunga                    | K2 is claimed but not held                                 |
+| Denmark                | Gunnbjørn Fjeld, Greenland       | The brief                                                  |
+| Australia              | Kosciuszko                       | Mawson Peak is on an external territory                    |
+| France, United Kingdom | Mont Blanc, Ben Nevis            | Overseas territories are drawn separately                  |
+| Serbia, Kosovo         | Midžor; Gjeravica                | Kosovo is its own country here; Velika Rudoka is rival     |
+| Myanmar                | Hkakabo Razi                     | Gamlang Razi is sometimes measured higher                  |
+| Syria, Israel          | Mount Hermon; Meron              | As the sources list them                                   |
+| Cameroon, Algeria      | 4040 m, 2908 m                   | Newer surveys than Wikidata's figures                      |
 
 Every other correction is in `pipeline/overrides.yaml` with its reason.
 
