@@ -1,0 +1,16 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`schedule > has not changed 1`] = `
+[
+  "PH",
+  "CN",
+  "GY",
+  "BE",
+  "AM",
+  "BW",
+  "LK",
+  "CU",
+  "HR",
+  "UA",
+]
+`;

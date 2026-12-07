@@ -1,0 +1,5 @@
+numpy==2.5.5
+Pillow==13.0.0
+PyYAML==6.0.4
+requests==2.34.2
+shapely==2.2.0

@@ -1,0 +1,68 @@
+import { geoArea, geoContains } from 'd3-geo';
+import { readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { distanceKm, winRadiusKm } from '../../src/lib/rules';
+import type { FrameData, LatLon } from '../../src/lib/types';
+import { country, DATA, index } from './data';
+
+const BUDGET = 150 * 1024;
+/** Summits on a border may sit just outside Natural Earth's coarse line. */
+const TOLERANCE_KM = 6;
+
+function kmOutside(frame: FrameData, place: LatLon) {
+  if (geoContains(frame.outline, [place.lon, place.lat])) return 0;
+  let nearest = Infinity;
+  // Holes too: South Africa's summit is on its border with Lesotho.
+  for (const ring of frame.outline.coordinates.flat()) {
+    for (let i = 1; i < ring.length; i++) {
+      for (let step = 0; step <= 1; step += 0.05) {
+        const lon = ring[i - 1]![0]! * (1 - step) + ring[i]![0]! * step;
+        const lat = ring[i - 1]![1]! * (1 - step) + ring[i]![1]! * step;
+        if (Math.abs(lat - place.lat) > 1) continue;
+        nearest = Math.min(nearest, distanceKm({ lat, lon }, place));
+      }
+    }
+  }
+  return nearest;
+}
+
+const entries = index();
+
+it('has enough countries of each difficulty', () => {
+  expect(entries.length).toBeGreaterThan(150);
+  for (const level of [1, 2, 3]) {
+    expect(
+      entries.filter((e) => e.difficulty === level).length,
+    ).toBeGreaterThan(44);
+  }
+});
+
+describe.each(entries.map((e) => e.code))('%s', (code) => {
+  const data = country(code);
+  const holder = data.frames[data.frames.length - 1]!;
+
+  it('is complete and within budget', () => {
+    expect(data.code).toBe(code);
+    expect(data.summit.elevation).toBeGreaterThan(0);
+    for (const names of [data.summit.names, data.range]) {
+      if (names) expect(Object.values(names).filter(Boolean)).toHaveLength(4);
+    }
+    let size = gzipSync(
+      readFileSync(`${DATA}countries/${code}.json`),
+    ).byteLength;
+    for (const frame of data.frames) {
+      size += statSync(DATA + frame.relief).size;
+      // Wrongly wound rings would cover the rest of the globe.
+      expect(geoArea(frame.outline)).toBeLessThan(2 * Math.PI);
+      if (frame.id === 'inset') expect(frame.name).toBeDefined();
+    }
+    expect(size).toBeLessThan(BUDGET);
+  });
+
+  it('has its summit in the country, with the win radius of the rules', () => {
+    expect(kmOutside(holder, data.summit)).toBeLessThanOrEqual(TOLERANCE_KM);
+    expect(data.winKm).toBeCloseTo(winRadiusKm(holder), 0);
+    expect(data.maxKm).toBeGreaterThan(data.winKm);
+  });
+});
