@@ -194,8 +194,10 @@ function Game({ day, country, data }: Puzzle) {
                 gameStatus={gameStatus}
                 guessCount={guessCount}
                 answerLabel={t('Highest point:')}
+                showFlag={false}
                 share={
                   <ResultShare
+                    directionOnly
                     history={history}
                     measure={(saved) => {
                       const place = decodeTap(saved);

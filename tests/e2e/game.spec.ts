@@ -38,8 +38,8 @@ test('winning on the third guess: card and share text agree', async ({
   await expect(markers(page)).toHaveCount(3);
   await expect(page.getByText('3/6', { exact: true })).toBeVisible();
   const lines = (await shared(page)).split('\n');
-  expect(lines[0]).toBe('Peakle #66 3/6 (100%)');
-  expect(lines[4]).toBe('🟩🟩🟩🟩🟩🎉');
+  expect(lines[0]).toBe('Peakle #66 3/6');
+  expect(lines[4]).toBe('🎯🎉');
   expect(lines.at(-1)).toBe('https://joewdavies.github.io/peakle');
 });
 
@@ -49,7 +49,7 @@ test('six misses lose: card and share text agree', async ({ page }) => {
   await expect(heading(page)).toHaveText('Game over');
   await expect(page.getByText('6/6', { exact: true })).toBeVisible();
   const lines = (await shared(page)).split('\n');
-  expect(lines[0]).toMatch(/^Peakle #66 6\/6 \(\d+%\)$/);
+  expect(lines[0]).toMatch(/^Peakle #66 6\/6$/);
   expect(lines.slice(2, 8)).toHaveLength(6);
 });
 
@@ -193,7 +193,7 @@ test('a finished game shows its result on reload', async ({ page }) => {
   await page.reload();
   await expect(heading(page)).toHaveText('You won!');
   await expect(map(page)).toHaveCount(0);
-  expect((await shared(page)).split('\n')[0]).toBe('Peakle #66 1/6 (100%)');
+  expect((await shared(page)).split('\n')[0]).toBe('Peakle #66 1/6');
 });
 
 /** Places in Denmark, whose summit is in Greenland. */

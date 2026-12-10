@@ -31,8 +31,13 @@ What the brief did not settle, and what was chosen.
   testing. The diagonal is that of the frame holding the summit, in its
   equal-area projection: measuring Spain's mainland would give the Canaries a
   52 km radius.
-- **Proximity:** `1 - distance / farthest tappable point`, capped at 99% for a
-  miss. So 0% is as far away as that country allows.
+- **Direction only:** a miss shows the direction to the summit, with no
+  distance or proximity (the proximity clue made the game too easy). The kit's
+  `directionOnly` option on the guess list, How to play and the share text does
+  this. The share text is an arrow per guess, with no squares or percent. The
+  result card names the summit (`answerLabel`) and shows no flag (`showFlag`).
+  `measure` still works out a proximity, because the kit's `GuessView` needs
+  one; nothing shows it.
 - **Taps just outside the outline** (6 px) are accepted, for fingers on coasts.
   A pin within the win radius always counts, because many summits are on a
   border that Natural Earth draws coarsely.

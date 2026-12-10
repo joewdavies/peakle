@@ -16,7 +16,7 @@ Peakle: find the highest point of today's country by tapping the map.
   (the proximity clue made the game too easy). Use the kit's `directionOnly`.
 - The answer is the summit, not the country (the country is given in the
   prompt). The result card says "Highest point: <summit>" via `answerLabel`.
-- Share text still shows the kit's proximity squares.
+- The share text is one arrow per guess (`ResultShare directionOnly`), and the result card has no flag (`showFlag={false}`).
 - Commits and PRs carry no AI attribution.
 - Work on `main`: commit and push straight to it, no feature branches, and only
   when asked.

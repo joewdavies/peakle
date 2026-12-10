@@ -14,8 +14,7 @@ Part of the same family as [Statle](https://github.com/joewdavies/statle) and
   then press Guess. You have six guesses.
 - A guess wins within 15 km of the summit, or within 4% of the country's
   bounding-box diagonal if that is more.
-- Each miss shows the distance, the direction to the summit and how close you
-  were.
+- Each miss shows only the direction to the summit, not how far away it is.
 - Clues: the main rivers after 2 misses, relief shading after 4, the name of the
   mountain range after 5.
 - Where the summit is on a far-off territory (Spain, Denmark, the Netherlands,

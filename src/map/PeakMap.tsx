@@ -1,10 +1,14 @@
 import { ActionIcon } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconMinus, IconPlus, IconRefresh } from '@tabler/icons-react';
-import { announce, useLanguage } from '@joewdavies/minigame-kit';
+import {
+  announce,
+  Crosshair,
+  useLanguage,
+  useMapCrosshair,
+} from '@joewdavies/minigame-kit';
 import { geoPath } from 'd3-geo';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Crosshair, useMapCrosshair } from '../kit-shims/mapCrosshair';
 import { distanceKm, winRadiusKm, type Clues } from '../lib/rules';
 import type { CountryData, LatLon } from '../lib/types';
 import {
