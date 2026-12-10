@@ -1,28 +1,98 @@
+<div align="center">
+
+<a href="https://joewdavies.github.io/peakle/"><img src="public/android-chrome-192x192.png" alt="Peakle logo" width="112" /></a>
+
 # Peakle
 
-A daily map game: **find the highest point of today's country.**
-Play at [joewdavies.github.io/peakle](https://joewdavies.github.io/peakle).
+**Find the highest point of today's country.**
 
-Part of the same family as [Statle](https://github.com/joewdavies/statle) and
-[Trainle](https://github.com/joewdavies/trainle), built on
-[minigame-kit](https://github.com/joewdavies/minigame-kit).
+A free daily geography game. One puzzle a day, six guesses, no account needed.
+
+[![Play today's puzzle](https://img.shields.io/badge/Play_today's_puzzle-006e5c?style=for-the-badge)](https://joewdavies.github.io/peakle/)
+
+[![CI](https://github.com/joewdavies/peakle/actions/workflows/ci.yml/badge.svg)](https://github.com/joewdavies/peakle/actions/workflows/ci.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue)](LICENSE)
+
+</div>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/start-dark.png" />
+        <img src="docs/start-light.png" alt="An empty map of Switzerland" width="260" />
+      </picture>
+      <br /><sub>Tap where the summit is</sub>
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/playing-dark.png" />
+        <img src="docs/playing-light.png" alt="Five guesses with arrows, rivers and relief" width="260" />
+      </picture>
+      <br /><sub>Each miss points the way</sub>
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/won-dark.png" />
+        <img src="docs/won-light.png" alt="The winning guess on the Dufourspitze" width="260" />
+      </picture>
+      <br /><sub>Found it</sub>
+    </td>
+  </tr>
+</table>
 
 ## How to play
 
-- One country a day, the same for everyone. A new one at local midnight.
-- Tap the map where you think the highest point is, tap again to move the pin,
-  then press Guess. You have six guesses.
-- A guess wins within 15 km of the summit, or within 4% of the country's
-  bounding-box diagonal if that is more.
-- Each miss shows only the direction to the summit, not how far away it is.
-- Clues: the main rivers after 2 misses, relief shading after 4, the name of the
-  mountain range after 5.
-- Where the summit is on a far-off territory (Spain, Denmark, the Netherlands,
-  Portugal, the United States), that territory is drawn as an inset.
-- Pinch or use the buttons to zoom. By keyboard: select the map, move the
-  crosshair with the arrow keys (Shift for bigger steps) and press Enter to place the
-  pin; `+`,
-  `-` and `0` zoom.
+1. Everyone gets the same country. A new one starts at your local midnight.
+2. **Tap the map** where you think the highest point is. Tap again to move the
+   pin, then press **Guess**.
+3. Each miss shows only the **direction** to the summit, not how far away it is.
+4. You win within 15 km of the summit, or within 4% of the country's
+   bounding-box diagonal if that is more.
+
+| After    | You also see                   |
+| -------- | ------------------------------ |
+| 2 misses | The main rivers                |
+| 4 misses | Relief shading                 |
+| 5 misses | The name of the mountain range |
+
+Where the summit is on a far-off territory (Spain, Denmark, the Netherlands,
+Portugal, the United States), that territory is drawn as an inset.
+
+<details>
+<summary><b>Zoom and keyboard controls</b></summary>
+
+Pinch or use the buttons to zoom. With a keyboard, select the map and use:
+
+| Key                                                 | Action                   |
+| --------------------------------------------------- | ------------------------ |
+| <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> | Move the crosshair       |
+| <kbd>Shift</kbd> + arrow                            | Move in bigger steps     |
+| <kbd>Enter</kbd>                                    | Place the pin            |
+| <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd>              | Zoom in, zoom out, reset |
+
+</details>
+
+## More daily games
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://joewdavies.github.io/statle/"><img src="https://raw.githubusercontent.com/joewdavies/statle/main/public/android-chrome-192x192.png" alt="Statle" width="96" /></a>
+      <br /><b><a href="https://joewdavies.github.io/statle/">Statle</a></b>
+      <br />Guess the country from its statistics.
+      <br /><sub><a href="https://github.com/joewdavies/statle">Source code</a></sub>
+    </td>
+    <td align="center">
+      <a href="https://joewdavies.github.io/trainle/"><img src="https://raw.githubusercontent.com/joewdavies/trainle/main/public/android-chrome-192x192.png" alt="Trainle" width="96" /></a>
+      <br /><b><a href="https://joewdavies.github.io/trainle/">Trainle</a></b>
+      <br />Guess the country from its railways.
+      <br /><sub><a href="https://github.com/joewdavies/trainle">Source code</a></sub>
+    </td>
+  </tr>
+</table>
+
+All of them are built on [minigame-kit](https://github.com/joewdavies/minigame-kit).
 
 ## Run locally
 
@@ -87,8 +157,10 @@ listed in `overrides.yaml`.
 Borders are Natural Earth's German point of view (see
 [DECISIONS.md](DECISIONS.md)).
 
-Terrain Tiles attribution, as required (the tiles are shaded into small grey
-pictures here):
+<details>
+<summary><b>Terrain Tiles attribution</b></summary>
+
+The tiles are shaded into small grey pictures here.
 
 - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and
   funded under National Science Foundation awards 1043681, 1559691, and 1542736;
@@ -110,6 +182,12 @@ pictures here):
 - United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data
   courtesy of the U.S. Geological Survey.
 
-The code is under the [Apache 2.0 licence](LICENSE).
+</details>
 
-Anonymous visit and win counts via [GoatCounter](https://www.goatcounter.com/), with no cookies, ads or accounts. Results stay in your browser.
+The code is under the [Apache 2.0 licence](LICENSE). Design choices are recorded
+in [DECISIONS.md](DECISIONS.md).
+
+## Privacy
+
+No cookies, ads or accounts. Your results stay in your browser.
+[GoatCounter](https://www.goatcounter.com/) counts visits and wins anonymously.
