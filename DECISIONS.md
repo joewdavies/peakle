@@ -35,7 +35,9 @@ What the brief did not settle, and what was chosen.
   distance or proximity (the proximity clue made the game too easy). The kit's
   `directionOnly` option on the guess list, How to play and the share text does
   this. The share text is an arrow per guess, with no squares or percent. The
-  result card names the summit (`answerLabel`) and shows no flag (`showFlag`).
+  result card has the summit as its headline, its height and country below
+  (`detail`) and no flag (`showFlag`). The map follows it, and "More daily
+  games" comes after the factsheet.
   `measure` still works out a proximity, because the kit's `GuessView` needs
   one; nothing shows it.
 - **Taps just outside the outline** (6 px) are accepted, for fingers on coasts.

@@ -34,7 +34,6 @@ const rows: Row[] = [
     'Touchez d’abord la carte pour poser l’épingle.',
     'Tippe zuerst auf die Karte, um die Nadel zu setzen.',
   ],
-  ['Highest point:', 'Punto más alto:', 'Point culminant :', 'Höchster Punkt:'],
   ['Pin placed', 'Marcador colocado', 'Épingle posée', 'Nadel gesetzt'],
   [
     'Each miss shows the direction from your pin to the summit.',

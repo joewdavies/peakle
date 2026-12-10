@@ -33,7 +33,9 @@ test('winning on the third guess: card and share text agree', async ({
   await tapAt(page, 'CH', swiss.summit);
 
   await expect(heading(page)).toHaveText('You won!');
-  await expect(page.getByTestId('summit')).toHaveText('Dufourspitze · 4,634 m');
+  const result = page.getByRole('region', { name: 'Game result' });
+  await expect(result.getByText('Dufourspitze', { exact: true })).toBeVisible();
+  await expect(result.getByText('4,634 m · Switzerland')).toBeVisible();
   await expect(page.getByTestId('spike')).toBeAttached();
   await expect(markers(page)).toHaveCount(3);
   await expect(page.getByText('3/6', { exact: true })).toBeVisible();
