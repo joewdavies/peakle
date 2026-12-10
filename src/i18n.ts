@@ -11,10 +11,10 @@ const rows: Row[] = [
     'Finde den höchsten Punkt des Tages!',
   ],
   [
-    'Find the highest point: {country}',
-    'Busca el punto más alto: {country}',
+    'Find the highest point in {country}',
+    'Busca el punto más alto en {country}',
     'Trouvez le point culminant : {country}',
-    'Höchster Punkt gesucht: {country}',
+    'Finde den höchsten Punkt in {country}',
   ],
   [
     "Find the highest point of today's country. You have 6 guesses.",

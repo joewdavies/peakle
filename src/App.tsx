@@ -179,7 +179,10 @@ function Game({ day, country, data }: Puzzle) {
       header={
         <Header help={<Help />} stats={<StatsModal service={history} />} />
       }
-      prompt={t('Find the highest point: {country}').replace('{country}', name)}
+      prompt={t('Find the highest point in {country}').replace(
+        '{country}',
+        name,
+      )}
       playing={!over}
     >
       {revealed ? (
