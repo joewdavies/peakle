@@ -18,6 +18,7 @@ import {
   getCountryName,
   GuessList,
   Header,
+  MoreDailyGames,
   ResultShare,
   StatsModal,
   useDailyGame,
@@ -193,8 +194,9 @@ function Game({ day, country, data }: Puzzle) {
                 }}
                 gameStatus={gameStatus}
                 guessCount={guessCount}
-                answerLabel={t('Highest point:')}
+                detail={`${height(data, language)} · ${name}`}
                 showFlag={false}
+                moreGames={false}
                 share={
                   <ResultShare
                     directionOnly
@@ -206,9 +208,6 @@ function Game({ day, country, data }: Puzzle) {
                   />
                 }
               />
-              <Text fw={700} data-testid="summit">
-                {data.summit.names[language]} · {height(data, language)}
-              </Text>
               <PeakMap
                 data={data}
                 country={name}
@@ -238,6 +237,7 @@ function Game({ day, country, data }: Puzzle) {
               {factText(data, language, t)}
             </ClueRow>
           </ClueCard>
+          <MoreDailyGames />
         </>
       ) : (
         <ClueCard
