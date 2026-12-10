@@ -28,6 +28,7 @@ import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Help } from './components/Help';
 import { game, history } from './game';
+import { useGameEvents } from './lib/analytics';
 import { loadPuzzle, type Puzzle } from './lib/puzzle';
 import {
   cluesAfter,
@@ -115,6 +116,7 @@ function Game({ day, country, data }: Puzzle) {
     finishReveal,
     resultRef,
   } = useDailyGame({ answer: country, history, day });
+  useGameEvents(gameStatus, guessCount);
 
   const name = getCountryName(country, language);
   const measured = guesses.map((guess) => {

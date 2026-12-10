@@ -113,4 +113,4 @@ pictures here):
 
 The code is under the [Apache 2.0 licence](LICENSE).
 
-No analytics, ads, accounts or trackers. Results stay in your browser.
+Anonymous visit and win counts via [GoatCounter](https://www.goatcounter.com/), with no cookies, ads or accounts. Results stay in your browser.
