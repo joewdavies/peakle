@@ -1,54 +1,45 @@
-import { Anchor, Text } from '@mantine/core';
-import {
-  HelpAbout,
-  HowToPlay,
-  useLanguage,
-  type GuessView,
-} from '@joewdavies/minigame-kit';
-
-const example = (
-  tap: number,
-  distanceKm: number,
-  proximity: number,
-  direction: GuessView['direction'],
-): GuessView => ({
-  name: `#${tap}`,
-  distanceKm,
-  proximity,
-  direction,
-  correct: proximity === 100,
-});
+import { Anchor, Flex, Text } from '@mantine/core';
+import { HelpAbout, useLanguage } from '@joewdavies/minigame-kit';
+import { DirectionList } from './DirectionList';
 
 export function Help() {
   const { t } = useLanguage();
+  const intro = [
+    t("Find the highest point of today's country. You have 6 guesses."),
+    t('Tap the map to place your pin, tap again to move it, then press Guess.'),
+    t('Each miss shows the direction from your pin to the summit.'),
+    t(
+      'Misses reveal clues: main rivers after 2, relief shading after 4 and the mountain range after 5.',
+    ),
+    t('A pin near enough wins: within 15 km, or more in large countries.'),
+    t(
+      'By keyboard: select the map, move the crosshair with the arrow keys and press Enter to place the pin. Plus and minus zoom.',
+    ),
+  ];
   return (
     <HelpAbout
       rules={
-        <HowToPlay
-          intro={[
-            t("Find the highest point of today's country. You have 6 guesses."),
-            t(
-              'Tap the map to place your pin, tap again to move it, then press Guess.',
-            ),
-            t(
-              'Each miss shows the distance and direction from your pin to the summit, and how close you were.',
-            ),
-            t(
-              'Misses reveal clues: main rivers after 2, relief shading after 4 and the mountain range after 5.',
-            ),
-            t(
-              'A pin near enough wins: within 15 km, or more in large countries.',
-            ),
-            t(
-              'By keyboard: select the map, move the crosshair with the arrow keys and press Enter to place the pin. Plus and minus zoom.',
-            ),
-          ]}
-          examples={[
-            example(1, 412, 38, 'NE'),
-            example(2, 96, 85, 'N'),
-            example(3, 0, 100, 'N'),
-          ]}
-        />
+        <Flex direction="column" gap={16}>
+          <Text fw={600}>{t('How to play')}</Text>
+          {intro.map((sentence) => (
+            <Text key={sentence} size="sm">
+              {sentence}
+            </Text>
+          ))}
+          <Text fw={500} size="sm">
+            {t('Examples:')}
+          </Text>
+          <DirectionList
+            slots={[
+              { name: '#1', direction: 'NE', correct: false },
+              { name: '#2', direction: 'N', correct: false },
+              { name: '#3', direction: 'N', correct: true },
+            ]}
+            gameStatus="won"
+            endRevealDone
+            onFinalRevealDone={() => {}}
+          />
+        </Flex>
       }
       about={<About />}
     />

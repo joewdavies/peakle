@@ -16,7 +16,6 @@ import {
   GameResultSection,
   GameStatus,
   getCountryName,
-  GuessList,
   Header,
   ResultShare,
   StatsModal,
@@ -26,6 +25,7 @@ import {
 } from '@joewdavies/minigame-kit';
 import { notifications } from '@mantine/notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DirectionList } from './components/DirectionList';
 import { Help } from './components/Help';
 import { game, history } from './game';
 import { useGameEvents } from './lib/analytics';
@@ -189,7 +189,7 @@ function Game({ day, country, data }: Puzzle) {
                 answer={{
                   code: country.code,
                   name: data.summit.wiki,
-                  label: name,
+                  label: data.summit.names[language],
                 }}
                 gameStatus={gameStatus}
                 guessCount={guessCount}
@@ -273,19 +273,16 @@ function Game({ day, country, data }: Puzzle) {
         </Button>
       )}
 
-      <GuessList
+      <DirectionList
         slots={measured.map((tap, i) =>
           tap
             ? {
                 name: `#${i + 1}`,
-                distanceKm: tap.km,
-                proximity: tap.proximity,
                 direction: tap.direction,
                 correct: tap.correct,
               }
             : null,
         )}
-        guessCount={guessCount}
         gameStatus={gameStatus}
         endRevealDone={endRevealDone}
         onFinalRevealDone={finishReveal}
