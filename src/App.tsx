@@ -196,7 +196,6 @@ function Game({ day, country, data }: Puzzle) {
                 guessCount={guessCount}
                 detail={`${height(data, language)} · ${name}`}
                 showFlag={false}
-                moreGames={false}
                 share={
                   <ResultShare
                     directionOnly
