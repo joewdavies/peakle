@@ -1,6 +1,23 @@
-import { Anchor, Flex, Text } from '@mantine/core';
-import { HelpAbout, useLanguage } from '@joewdavies/minigame-kit';
-import { DirectionList } from './DirectionList';
+import { Anchor, Text } from '@mantine/core';
+import {
+  HelpAbout,
+  HowToPlay,
+  useLanguage,
+  type GuessView,
+} from '@joewdavies/minigame-kit';
+
+const example = (
+  tap: number,
+  distanceKm: number,
+  proximity: number,
+  direction: GuessView['direction'],
+): GuessView => ({
+  name: `#${tap}`,
+  distanceKm,
+  proximity,
+  direction,
+  correct: proximity === 100,
+});
 
 export function Help() {
   const { t } = useLanguage();
@@ -19,27 +36,15 @@ export function Help() {
   return (
     <HelpAbout
       rules={
-        <Flex direction="column" gap={16}>
-          <Text fw={600}>{t('How to play')}</Text>
-          {intro.map((sentence) => (
-            <Text key={sentence} size="sm">
-              {sentence}
-            </Text>
-          ))}
-          <Text fw={500} size="sm">
-            {t('Examples:')}
-          </Text>
-          <DirectionList
-            slots={[
-              { name: '#1', direction: 'NE', correct: false },
-              { name: '#2', direction: 'N', correct: false },
-              { name: '#3', direction: 'N', correct: true },
-            ]}
-            gameStatus="won"
-            endRevealDone
-            onFinalRevealDone={() => {}}
-          />
-        </Flex>
+        <HowToPlay
+          directionOnly
+          intro={intro}
+          examples={[
+            example(1, 412, 38, 'NE'),
+            example(2, 96, 85, 'N'),
+            example(3, 0, 100, 'N'),
+          ]}
+        />
       }
       about={<About />}
     />

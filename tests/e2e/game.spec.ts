@@ -19,7 +19,10 @@ import {
 
 const swiss = dataFor('CH');
 const heading = (page: import('@playwright/test').Page) =>
-  page.getByRole('region', { name: 'Game result' }).getByRole('heading');
+  page
+    .getByRole('region', { name: 'Game result' })
+    .getByRole('heading')
+    .first();
 
 test('winning on the third guess: card and share text agree', async ({
   page,
@@ -168,9 +171,7 @@ test('the keyboard crosshair places a winning pin', async ({ page }) => {
 test('each miss is spoken', async ({ page }) => {
   await open(page, 'CH');
   await tapAt(page, 'CH', MISSES[0]!);
-  await expect(page.getByTestId('announcer')).toHaveText(
-    /^#1, \d+ km, south, \d+%\.$/,
-  );
+  await expect(page.getByTestId('announcer')).toHaveText(/#1, south\.$/);
 });
 
 test('a reload mid-game resumes it', async ({ page }) => {
@@ -231,12 +232,12 @@ for (const [code, language] of [
     }
     await tapAt(page, code, places[5]!);
     const result = page.getByRole('region', {
-      name: language === 'de' ? /Ergebnis|Spiel/ : 'Game result',
+      name: language === 'de' ? 'Spielergebnis' : 'Game result',
     });
     await result.waitFor();
     await expectWithoutScrolling(
       page,
-      result.getByRole('heading'),
+      result.getByRole('heading').first(),
       result.getByRole('button').filter({ hasText: /Share|teilen/i }),
     );
   });

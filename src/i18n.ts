@@ -34,6 +34,7 @@ const rows: Row[] = [
     'Touchez d’abord la carte pour poser l’épingle.',
     'Tippe zuerst auf die Karte, um die Nadel zu setzen.',
   ],
+  ['Highest point:', 'Punto más alto:', 'Point culminant :', 'Höchster Punkt:'],
   ['Pin placed', 'Marcador colocado', 'Épingle posée', 'Nadel gesetzt'],
   [
     'Each miss shows the direction from your pin to the summit.',
@@ -177,30 +178,9 @@ const rows: Row[] = [
   ['Loading…', 'Cargando…', 'Chargement…', 'Lädt…'],
 ];
 
-// The kit's result card labels its badge 'Country:'. Here the answer is the
-// summit, so the label is overridden.
-const summitLabel = {
-  en: 'Highest point:',
-  es: 'Punto más alto:',
-  fr: 'Point culminant :',
-  de: 'Höchster Punkt:',
-};
-
 export const translations: Translations = {
-  en: {
-    ...Object.fromEntries(rows.map(([en]) => [en, en])),
-    'Country:': summitLabel.en,
-  },
-  es: {
-    ...Object.fromEntries(rows.map(([en, es]) => [en, es])),
-    'Country:': summitLabel.es,
-  },
-  fr: {
-    ...Object.fromEntries(rows.map(([en, , fr]) => [en, fr])),
-    'Country:': summitLabel.fr,
-  },
-  de: {
-    ...Object.fromEntries(rows.map(([en, , , de]) => [en, de])),
-    'Country:': summitLabel.de,
-  },
+  en: Object.fromEntries(rows.map(([en]) => [en, en])),
+  es: Object.fromEntries(rows.map(([en, es]) => [en, es])),
+  fr: Object.fromEntries(rows.map(([en, , fr]) => [en, fr])),
+  de: Object.fromEntries(rows.map(([en, , , de]) => [en, de])),
 };
