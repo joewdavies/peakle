@@ -34,7 +34,7 @@ A free daily geography game. One puzzle a day, six guesses, no account needed.
     <td align="center" width="33%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/won-dark.png" />
-        <img src="docs/won-light.png" alt="The winning guess on the Dufourspitze" width="260" />
+        <img src="docs/won-light.png" alt="The result, with a 3D model of the Dufourspitze" width="260" />
       </picture>
       <br /><sub>Found it</sub>
     </td>
