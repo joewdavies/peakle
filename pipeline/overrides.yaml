@@ -69,6 +69,12 @@ GE:
 GN:
   range: *id001
   range_reason: Wikidata has no range.
+GW:
+  lat: 11.68307
+  lon: -13.89218
+  elevation: 266
+  reason: Wikidata's position is 110 km to the north, in lowland. This is the 2025 GPS survey by E. and M.
+    Gilbertson (doi.org/10.1177/03091333251401102); Wikipedia and the terrain agree.
 GY:
   lat: 5.2006
   lon: -60.7353

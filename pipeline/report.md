@@ -129,7 +129,7 @@ Written by `build.py`. Do not edit.
 | GN | Mount Richard-Molard | 1752 | Nimba Range | 2 | 41 | 51 |
 | GQ | Pico Basilé | 3011 | Cameroon line | 1 | 35 | 37 |
 | GT | Volcán Tajumulco | 4203 | Sierra Madre de Chiapas | 3 | 25 | 54 |
-| GW | Monte Torin | 262 |  | 3 | 15 | 46 |
+| GW | Monte Torin | 266 |  | 3 | 15 | 46 |
 | GY | Mount Roraima | 2772 | Pakaraima Mountains | 2 | 39 | 43 |
 | HN | Cerro Las Minas | 2849 | Sierra de Celaque | 2 | 31 | 50 |
 | HR | Dinara | 1831 | Dinaric Alps | 1 | 26 | 45 |
