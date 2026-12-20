@@ -282,6 +282,22 @@ test('the model zooms with its buttons', async ({ page }) => {
   expect(await spread(page)).toBeCloseTo(before, 0);
 });
 
+test('the model names the country on each side of the border', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'ZA');
+  await tapAt(page, 'ZA', dataFor('ZA').summit);
+  await expect(model(page)).toBeVisible();
+  const side = (name: string) =>
+    page.locator('.peak-country', { hasText: name }).filter({ visible: true });
+  for (const zoom of [false, true]) {
+    if (zoom) await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(side('South Africa')).toHaveCount(1);
+    await expect(side('Lesotho')).toHaveCount(1);
+  }
+});
+
 test('two fingers zoom the model', async ({ page, browserName, hasTouch }) => {
   test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
   await page.emulateMedia({ reducedMotion: 'reduce' });

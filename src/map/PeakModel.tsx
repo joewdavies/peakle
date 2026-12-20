@@ -6,7 +6,11 @@ import {
   IconPlayerPlay,
   IconPlus,
 } from '@tabler/icons-react';
-import { useLanguage } from '@joewdavies/minigame-kit';
+import {
+  countriesMap,
+  getCountryName,
+  useLanguage,
+} from '@joewdavies/minigame-kit';
 import { useEffect, useRef, useState } from 'react';
 import type { CountryData, Surroundings } from '../lib/types';
 import {
@@ -31,32 +35,49 @@ type Props = {
   onFail: () => void;
 };
 
-/** Moves each label to its place; the summit's is first and always shows. */
+/**
+ * Moves each label to its place. The summit's is first and always shows. A
+ * country's goes to the first of its places that is clear, hills or not; any
+ * other shows if it is in view and clear.
+ */
 function moveLabels(box: HTMLElement, spots: Spot[]) {
   const { clientWidth, clientHeight } = box;
   const labels = [...box.children] as HTMLElement[];
   const sizes = labels.map((label) => [label.offsetWidth, label.offsetHeight]);
   const shown: [number, number, number, number][] = [];
+  let next = 0;
   labels.forEach((label, i) => {
-    const spot = spots[i]!;
     const [width, height] = sizes[i] as [number, number];
-    const x = spot.x * clientWidth;
-    const y = spot.y * clientHeight;
-    const left = x - width / 2;
-    const top = y - height;
-    const clear =
-      left >= 0 &&
-      top >= 0 &&
-      left + width <= clientWidth &&
-      y <= clientHeight &&
-      shown.every(
-        ([l, t, r, b]) =>
-          left > r || left + width < l || top > b || top + height < t,
-      );
-    const show = i === 0 || (clear && !spot.hidden);
-    if (show) shown.push([left, top, left + width, top + height]);
+    const count = Number(label.dataset.spots ?? 1);
+    const choices = spots.slice(next, next + count);
+    next += count;
+    const fits = (spot: Spot) => {
+      const left = spot.x * clientWidth - width / 2;
+      const top = spot.y * clientHeight - height;
+      const box = [left, top, left + width, top + height] as const;
+      const clear =
+        left >= 0 &&
+        top >= 0 &&
+        box[2] <= clientWidth &&
+        box[3] <= clientHeight &&
+        shown.every(
+          ([l, t, r, b]) =>
+            box[0] > r || box[2] < l || box[1] > b || box[3] < t,
+        );
+      return { box, clear };
+    };
+    const placed =
+      i === 0
+        ? fits(choices[0]!)
+        : choices
+            .map(fits)
+            .find(
+              ({ clear }, k) => clear && (count > 1 || !choices[k]!.hidden),
+            );
+    if (placed && (i === 0 || placed.clear)) shown.push([...placed.box]);
+    const [left, top] = (placed ?? fits(choices[0]!)).box;
     label.style.transform = `translate(${left}px, ${top}px)`;
-    label.style.visibility = show ? 'inherit' : 'hidden';
+    label.style.visibility = placed ? 'inherit' : 'hidden';
   });
 }
 
@@ -82,8 +103,8 @@ export function PeakModel({ data, hidden, onFail }: Props) {
   const draw = useRef<Draw | null>(null);
   const view = useRef<ModelView>({ angle: 0, zoom: 1 });
   const pointers = useRef(new Map<number, [number, number]>());
-  const [places, setPlaces] = useState<Surroundings['places'] | null>(null);
-  const ready = places !== null;
+  const [around, setAround] = useState<Surroundings | null>(null);
+  const ready = around !== null;
   const [onScreen, setOnScreen] = useState(false);
   const [slow, setSlow] = useState(false);
   // Until the player chooses, the system decides.
@@ -120,7 +141,17 @@ export function PeakModel({ data, hidden, onFail }: Props) {
     load(code)
       .then(({ heights, around }) => {
         if (gone) return;
-        const paint = createTerrain(element, heights, summit.lat, around);
+        const paint = createTerrain(
+          element,
+          heights,
+          summit.lat,
+          around,
+          // In the order of the labels below.
+          [
+            ...around.countries.flatMap((country) => country.at),
+            ...around.places.map((place) => place.at),
+          ],
+        );
         if (!paint) throw new Error('no WebGL');
         // The first frame also sets up, so time the second.
         fit();
@@ -135,7 +166,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
         };
         resize.observe(element);
         seen.observe(element);
-        setPlaces(around.places);
+        setAround(around);
       })
       .catch(fail);
     return () => {
@@ -151,7 +182,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
   // New labels, or longer names in another language, need placing.
   useEffect(() => {
     draw.current?.(view.current);
-  }, [places, language]);
+  }, [around, language]);
 
   useEffect(() => {
     if (!ready || !onScreen || !turning) return;
@@ -227,7 +258,20 @@ export function PeakModel({ data, hidden, onFail }: Props) {
             <span>{summit.names[language]}</span>
           </div>
         )}
-        {places?.map(({ names, peak }, i) => (
+        {around?.countries.map(({ code, at }) => {
+          const country = countriesMap.get(code);
+          return (
+            <div
+              key={code}
+              className="peak-country"
+              data-country={code}
+              data-spots={at.length}
+            >
+              {country ? getCountryName(country, language) : code}
+            </div>
+          );
+        })}
+        {around?.places.map(({ names, peak }, i) => (
           <div key={i} className={peak ? 'peak-place summit' : 'peak-place'}>
             {names[language]}
           </div>

@@ -1,3 +1,4 @@
+import { countriesMap } from '@joewdavies/minigame-kit';
 import { geoArea, geoContains } from 'd3-geo';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -65,9 +66,17 @@ describe.each(entries.map((e) => e.code))('%s', (code) => {
     for (const { names } of around.places) {
       expect(Object.values(names).filter(Boolean)).toHaveLength(4);
     }
+    const sides = around.countries.map((side) => side.code);
+    // A border is no use without knowing who is on each side.
+    if (around.borders.length + around.disputed.length > 0) {
+      expect(sides).toContain(code);
+      expect(sides.length).toBeGreaterThan(1);
+    }
+    for (const side of sides) expect(countriesMap.has(side)).toBe(true);
     const points = [
       ...around.borders.flat(),
       ...around.disputed.flat(),
+      ...around.countries.flatMap((side) => side.at),
       ...around.places.map((place) => place.at),
     ];
     expect(points.flat().every((value) => Math.abs(value) <= 1)).toBe(true);

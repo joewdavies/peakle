@@ -129,7 +129,8 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 - **On the model:** the summit is labelled, at the highest ground within 1 km of
   its coordinates. Borders, peaks and settlements are OpenStreetMap's, because
   Natural Earth's borders can be over 1 km off, too much for a 20 km square.
-  Disputed borders are dotted. Names hide where land or another name covers
+  Disputed borders are dotted, or missing where the source leaves a gap (Mont
+  Blanc), and the countries on each side are named. Names hide where land or another name covers
   them. Two fingers or the buttons zoom, about the summit.
 - The data comes from Overture Maps, which publishes it for bulk use:
   OpenStreetMap's query servers ask automated tools to stay away.

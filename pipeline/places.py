@@ -18,6 +18,9 @@ from geo import Laea
 RELEASE = "s3://overturemaps-us-west-2/release/2026-12-16.0"
 CACHE = Path(__file__).resolve().parent / "cache" / "places"
 LANGUAGES = ["en", "es", "fr", "de"]
+# Overture's codes that the kit has otherwise. The Golan Heights are Syria's,
+# as in the Natural Earth view the game's borders follow (DECISIONS.md).
+KIT = {"GR": "EL", "XW": "PS", "XG": "PS", "XH": "SY"}
 SETTLEMENTS = ["city", "town", "village", "hamlet"]
 # At most this many settlements and this many peaks, so far apart (the square
 # is 2 wide): more would cover the model, which also hides
@@ -26,14 +29,31 @@ MOST = 5
 APART = 0.15
 
 
+def connect() -> duckdb.DuckDBPyConnection:
+    database = duckdb.connect()
+    database.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2'")
+    return database
+
+
+def countries() -> dict[str, str]:
+    """The kit's country code for each of Overture's divisions."""
+    path = CACHE / "countries.json"
+    if not path.exists():
+        rows = connect().execute(
+            f"SELECT id, country FROM read_parquet('{RELEASE}/theme=divisions/type=division/*') "
+            "WHERE subtype IN ('country', 'dependency')"
+        ).fetchall()
+        path.write_text(json.dumps({key: KIT.get(code, code) for key, code in rows}), encoding="utf-8")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def fetch(lat: float, lon: float, bounds) -> dict[str, list]:
     """Cached by position, so a corrected summit is fetched again."""
     path = CACHE / f"{lat:.5f}_{lon:.5f}.json"
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         west, south, east, north = (float(v) for v in bounds)
-        database = duckdb.connect()
-        database.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2'")
+        database = connect()
 
         def rows(kind: str, columns: str, where: str) -> list:
             return database.execute(
@@ -45,7 +65,7 @@ def fetch(lat: float, lon: float, bounds) -> dict[str, list]:
         found = {
             "borders": rows(
                 "theme=divisions/type=division_boundary",
-                "ST_AsGeoJSON(geometry), is_disputed, perspectives",
+                "ST_AsGeoJSON(geometry), is_disputed, division_ids",
                 "subtype = 'country' AND class = 'land'",
             ),
             "places": rows("theme=divisions/type=division", f"{point}, class, population", f"class IN {tuple(SETTLEMENTS)}"),
@@ -79,6 +99,50 @@ def names_of(primary: str, common: dict[str, str] | None) -> dict[str, str] | No
     return {language: latin(common.get(language)) or fallback for language in LANGUAGES}
 
 
+def sides(borders: list[tuple[np.ndarray, str, str]]) -> list[dict]:
+    """The countries in the square, each with places for its name.
+
+    A point is on the side of the stretch of border nearest to it, so gaps in
+    the border (some disputed parts are missing) do no harm.
+    """
+    if not borders:
+        return []
+    starts = np.vstack([points[:-1] for points, _, _ in borders])
+    along = np.vstack([np.diff(points, axis=0) for points, _, _ in borders])
+    pairs = [(left, right) for points, left, right in borders for _ in points[1:]]
+    length = np.maximum(np.hypot(*along.T), 1e-12)
+
+    ticks = np.linspace(-0.97, 0.97, 33)
+    room: dict[str, list[tuple[float, float, float]]] = {}
+    for x in ticks:
+        for y in ticks:
+            to = [x, y] - starts
+            share = np.clip((to * along).sum(axis=1) / length**2, 0, 1)
+            distance = np.hypot(*(to - along * share[:, None]).T)
+            across = (along[:, 0] * to[:, 1] - along[:, 1] * to[:, 0]) / length
+            # Where two stretches meet, the one faced more squarely decides.
+            nearest = np.flatnonzero(distance < distance.min() + 1e-9)
+            best = nearest[np.abs(across[nearest]).argmax()]
+            # y is to the south, so left of the line is where this is negative.
+            country = pairs[best][0 if across[best] < 0 else 1]
+            space = min(distance[best], 1 - abs(x), 1 - abs(y))
+            room.setdefault(country, []).append((space, x, y))
+    found = []
+    for code, points in room.items():
+        # Anywhere with room for a name, nearest the summit first: the model
+        # takes the first that is in view and clear of other names.
+        roomy = sorted((x * x + y * y, x, y) for space, x, y in points if space > 0.04)
+        # Every one for a strip, every third for a country with room to spare.
+        spots = [[round(float(x), 2), round(float(y), 2)] for _, x, y in roomy[:: 1 if len(roomy) < 90 else 3]]
+        if not spots:
+            # A sliver: its roomiest point, however little room that is.
+            _, x, y = max(points)
+            spots = [[round(float(x), 2), round(float(y), 2)]]
+        if spots:
+            found.append({"code": code, "at": spots})
+    return found
+
+
 def surroundings(lat: float, lon: float, width_km: float, summit: dict[str, str]) -> dict:
     """In the square of the terrain grid: x to the east and y to the south, from -1 to 1."""
     half = width_km / 2
@@ -91,9 +155,13 @@ def surroundings(lat: float, lon: float, width_km: float, summit: dict[str, str]
         return projection.forward(np.array(points, dtype=float)) / half * [1, -1]
 
     lines: dict[bool, list] = {False: [], True: []}
-    for geometry, disputed, _ in found["borders"]:
+    divided = []
+    codes = countries() if found["borders"] else {}
+    for geometry, disputed, (left, right) in found["borders"]:
         for part in lines_of(shape(json.loads(geometry))):
-            lines[bool(disputed)] += lines_of(LineString(square(part.coords)).intersection(box(-1, -1, 1, 1)))
+            inside = lines_of(LineString(square(part.coords)).intersection(box(-1, -1, 1, 1)))
+            lines[bool(disputed)] += inside
+            divided += [(np.array(line.coords), codes[left], codes[right]) for line in inside]
 
     def drawn(parts: list) -> list:
         merged = linemerge(MultiLineString(parts)) if parts else MultiLineString()
@@ -119,4 +187,4 @@ def surroundings(lat: float, lon: float, width_km: float, summit: dict[str, str]
             known |= set(names.values())
             count += 1
             places.append({"names": names, "at": [round(float(v), 3) for v in at], "peak": nodes is peaks})
-    return {"borders": drawn(lines[False]), "disputed": drawn(lines[True]), "places": places}
+    return {"borders": drawn(lines[False]), "disputed": drawn(lines[True]), "countries": sides(divided), "places": places}

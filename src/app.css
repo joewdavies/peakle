@@ -177,6 +177,7 @@
 }
 
 .peak-label,
+.peak-country,
 .peak-place {
   position: absolute;
   top: 0;
@@ -226,9 +227,9 @@
   background: var(--mantine-color-orange-8);
 }
 
-/* Dark on light in both themes: it lies on the land, not on the page. */
+/* Dark on light in both themes: they lie on the land, not on the page. */
+.peak-country,
 .peak-place {
-  padding-bottom: 4px;
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   color: var(--mantine-color-black);
@@ -244,6 +245,19 @@
   height: 7px;
   border: 1px solid var(--mantine-color-white);
   background: var(--mantine-color-black);
+}
+
+.peak-place {
+  padding-bottom: 4px;
+}
+
+/* Which side of the border is whose, in the border's own yellow. */
+.peak-country {
+  padding: 0 6px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-yellow-4);
+  font-weight: 700;
+  text-shadow: none;
 }
 
 /* A triangle for a peak, a dot for a settlement. */

@@ -216,6 +216,7 @@ export function createTerrain(
   heights: Int16Array,
   lat: number,
   around: Surroundings,
+  places: Surroundings['places'][number]['at'][],
 ): Draw | null {
   const gl = canvas.getContext('webgl');
   if (!gl) return null;
@@ -237,7 +238,7 @@ export function createTerrain(
   const { vertices, indices, top, peak, ground } = buildMesh(heights);
   const spots: Point[] = [
     peak,
-    ...around.places.map(({ at: [x, z] }): Point => [x, ground(x, z), z]),
+    ...places.map(([x, z]): Point => [x, ground(x, z), z]),
   ];
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);

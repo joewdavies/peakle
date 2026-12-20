@@ -52,6 +52,8 @@ export type CountryData = {
 export type Surroundings = {
   borders: [number, number][][];
   disputed: [number, number][][];
+  /** If there is a border, who is where: several places for each name. */
+  countries: { code: string; at: [number, number][] }[];
   places: { names: Names; at: [number, number]; peak: boolean }[];
 };
 
