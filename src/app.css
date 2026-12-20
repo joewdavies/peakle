@@ -183,6 +183,8 @@
   top: 0;
   left: 0;
   white-space: nowrap;
+  /* A name that must go or come fades, so it is not a jump. */
+  transition: opacity var(--mgk-duration-enter);
 }
 
 /* The summit: its name on a stem, with a dot where it stands. */

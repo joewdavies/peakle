@@ -35,16 +35,28 @@ type Props = {
   onFail: () => void;
 };
 
+/** How long a country's place stays blocked before its name moves on. */
+const PATIENCE_MS = 600;
+/** Which of its places each country's name is at, and since when it is blocked. */
+const stays = new WeakMap<
+  HTMLElement,
+  { at: number; blocked: number | null }
+>();
+
 /**
  * Moves each label to its place. The summit's is first and always shows. A
- * country's goes to the first of its places that is clear, hills or not; any
- * other shows if it is in view and clear.
+ * country's name stays at its place, the way a map keeps a name where it is
+ * set: if something covers the place it fades out, and only if that lasts does
+ * it fade in at the next place. Any other label shows if it is in view and
+ * clear. Fading, not jumping, is how a label comes and goes.
  */
-function moveLabels(box: HTMLElement, spots: Spot[]) {
+function moveLabels(box: HTMLElement, spots: Spot[]): boolean {
   const { clientWidth, clientHeight } = box;
   const labels = [...box.children] as HTMLElement[];
   const sizes = labels.map((label) => [label.offsetWidth, label.offsetHeight]);
   const shown: [number, number, number, number][] = [];
+  const now = performance.now();
+  let waiting = false;
   let next = 0;
   labels.forEach((label, i) => {
     const [width, height] = sizes[i] as [number, number];
@@ -66,19 +78,36 @@ function moveLabels(box: HTMLElement, spots: Spot[]) {
         );
       return { box, clear };
     };
-    const placed =
-      i === 0
-        ? fits(choices[0]!)
-        : choices
-            .map(fits)
-            .find(
-              ({ clear }, k) => clear && (count > 1 || !choices[k]!.hidden),
-            );
-    if (placed && (i === 0 || placed.clear)) shown.push([...placed.box]);
-    const [left, top] = (placed ?? fits(choices[0]!)).box;
+    let placed;
+    if (count > 1) {
+      const stay = stays.get(label) ?? { at: 0, blocked: null };
+      stays.set(label, stay);
+      placed = fits(choices[stay.at]!);
+      if (placed.clear) stay.blocked = null;
+      else {
+        stay.blocked ??= now;
+        const other = choices.findIndex(
+          (spot, k) => k !== stay.at && fits(spot).clear,
+        );
+        if (other >= 0) {
+          if (now - stay.blocked >= PATIENCE_MS) {
+            stay.at = other;
+            stay.blocked = null;
+          } else waiting = true;
+        }
+      }
+      placed = fits(choices[stay.at]!);
+    } else {
+      placed = fits(choices[0]!);
+      if (i > 0 && choices[0]!.hidden) placed.clear = false;
+    }
+    const show = i === 0 || placed.clear;
+    if (show) shown.push([...placed.box]);
+    const [left, top] = placed.box;
     label.style.transform = `translate(${left}px, ${top}px)`;
-    label.style.visibility = placed ? 'inherit' : 'hidden';
+    label.style.opacity = show ? '1' : '0';
   });
+  return waiting;
 }
 
 async function load(code: string) {
@@ -138,6 +167,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       setOnScreen(entries.at(-1)!.isIntersecting),
     );
 
+    let wake: ReturnType<typeof setTimeout>;
     load(code)
       .then(({ heights, around }) => {
         if (gone) return;
@@ -161,7 +191,10 @@ export function PeakModel({ data, hidden, onFail }: Props) {
         setSlow(performance.now() - start > SLOW_MS);
         draw.current = (...how) => {
           const spots = paint(...how);
-          moveLabels(labels.current!, spots);
+          // Still, no frame would come to see the wait through.
+          clearTimeout(wake);
+          if (moveLabels(labels.current!, spots))
+            wake = setTimeout(() => draw.current?.(view.current), PATIENCE_MS);
           return spots;
         };
         resize.observe(element);
@@ -171,6 +204,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       .catch(fail);
     return () => {
       gone = true;
+      clearTimeout(wake);
       element.removeEventListener('webglcontextlost', fail);
       element.removeEventListener('touchstart', keep);
       element.removeEventListener('touchmove', keep);

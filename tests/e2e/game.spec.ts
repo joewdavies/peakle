@@ -290,7 +290,7 @@ test('the model names the country on each side of the border', async ({
   await tapAt(page, 'ZA', dataFor('ZA').summit);
   await expect(model(page)).toBeVisible();
   const side = (name: string) =>
-    page.locator('.peak-country', { hasText: name }).filter({ visible: true });
+    page.locator('.peak-country[style*="opacity: 1"]', { hasText: name });
   for (const zoom of [false, true]) {
     if (zoom) await page.getByRole('button', { name: 'Zoom in' }).click();
     await expect(side('South Africa')).toHaveCount(1);

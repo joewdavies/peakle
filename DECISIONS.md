@@ -146,3 +146,7 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 - Equal-area azimuthal projection for every country; one kind is enough at
   country scale.
 - No service worker.
+
+- **Country names stay put.** A name keeps its place as the model turns; if it is
+  covered it fades out, and only after 0.6 s of that does it fade in at the next
+  place. Choosing a new place every frame made the names hop about.
