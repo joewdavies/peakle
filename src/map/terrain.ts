@@ -128,12 +128,15 @@ void main() {
   gl_FragColor = vec4(colour * (.5 + .55 * light), 1.);
 }`;
 
-/** Draws the model at an angle in radians; null without WebGL. */
+/** Draws at an angle in radians, if asked waiting until it is done. */
+export type Draw = (angle: number, wait?: boolean) => void;
+
+/** Null without WebGL. */
 export function createTerrain(
   canvas: HTMLCanvasElement,
   heights: Int16Array,
   lat: number,
-): ((angle: number) => void) | null {
+): Draw | null {
   const gl = canvas.getContext('webgl');
   if (!gl) return null;
 
@@ -172,7 +175,7 @@ export function createTerrain(
   const angleAt = uniform('angle');
   const focalAt = uniform('focal');
 
-  return (angle) => {
+  return (angle, wait) => {
     const { width, height } = canvas;
     gl.viewport(0, 0, width, height);
     // As large as fits at any angle, whichever way the canvas is short.
@@ -180,5 +183,9 @@ export function createTerrain(
     gl.uniform2f(focalAt, (focal * height) / width, focal);
     gl.uniform1f(angleAt, angle);
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    if (wait) {
+      const pixel = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    }
   };
 }

@@ -204,7 +204,12 @@ test('a finished game shows its result on reload', async ({ page }) => {
 
 test('the 3D model turns, pauses and gives way to the map', async ({
   page,
+  browserName,
 }) => {
+  test.skip(
+    !!process.env.CI && browserName === 'webkit',
+    'without a GPU the model starts still',
+  );
   await page.addInitScript(() => {
     const counted = window as unknown as { draws: number };
     counted.draws = 0;
@@ -218,6 +223,8 @@ test('the 3D model turns, pauses and gives way to the map', async ({
   await tapAt(page, 'CH', swiss.summit);
   await expect(model(page)).toBeVisible();
   const pause = page.getByRole('button', { name: 'Pause rotation' });
+  const start = page.getByRole('button', { name: 'Start rotation' });
+  if (await start.isVisible()) await start.click(); // a slow machine
   await pause.scrollIntoViewIfNeeded();
   const turned = () =>
     page.evaluate(() => (window as unknown as { draws: number }).draws);

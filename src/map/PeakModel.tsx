@@ -4,10 +4,12 @@ import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
 import { useLanguage } from '@joewdavies/minigame-kit';
 import { useEffect, useRef, useState } from 'react';
 import type { CountryData } from '../lib/types';
-import { createTerrain, SIZE } from './terrain';
+import { createTerrain, SIZE, type Draw } from './terrain';
 
 /** Radians a millisecond: once round in half a minute. */
 const SPEED = (2 * Math.PI) / 30_000;
+/** A frame slower than this, as without a GPU, would hold up the page. */
+const SLOW_MS = 30;
 
 type Props = {
   data: CountryData;
@@ -21,15 +23,16 @@ type Props = {
 export function PeakModel({ data, hidden, onFail }: Props) {
   const { t, language } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const draw = useRef<((angle: number) => void) | null>(null);
+  const draw = useRef<Draw | null>(null);
   const angle = useRef(0);
   const dragged = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
-  // Until the player chooses, the system's motion setting decides.
+  const [slow, setSlow] = useState(false);
+  // Until the player chooses, the system decides.
   const reducedMotion = useReducedMotion();
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const turning = chosen ?? !reducedMotion;
+  const turning = chosen ?? !(reducedMotion || slow);
 
   const { code, summit } = data;
   useEffect(() => {
@@ -39,12 +42,14 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       if (!gone) onFail();
     };
     element.addEventListener('webglcontextlost', fail);
-    const resize = new ResizeObserver(() => {
+    const fit = () => {
       if (!element.clientWidth) return;
-      element.width = Math.round(element.clientWidth * devicePixelRatio);
-      element.height = Math.round(element.clientHeight * devicePixelRatio);
+      const ratio = Math.min(devicePixelRatio, 2);
+      element.width = Math.round(element.clientWidth * ratio);
+      element.height = Math.round(element.clientHeight * ratio);
       draw.current?.(angle.current);
-    });
+    };
+    const resize = new ResizeObserver(fit);
     const seen = new IntersectionObserver((entries) =>
       setOnScreen(entries.at(-1)!.isIntersecting),
     );
@@ -57,6 +62,12 @@ export function PeakModel({ data, hidden, onFail }: Props) {
         if (heights.length !== SIZE * SIZE) throw new Error('wrong size');
         draw.current = createTerrain(element, heights, summit.lat);
         if (!draw.current) throw new Error('no WebGL');
+        // The first frame also sets up, so time the second.
+        fit();
+        draw.current(angle.current, true);
+        const start = performance.now();
+        draw.current(angle.current, true);
+        setSlow(performance.now() - start > SLOW_MS);
         resize.observe(element);
         seen.observe(element);
         setReady(true);

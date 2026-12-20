@@ -120,7 +120,8 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
   the other games.
 - **3D summit:** the result opens on a turning model of the 20 km around the
   summit, with a switch to the map and its guesses. It can be paused and
-  dragged, and starts still with reduced motion. Without WebGL or its file, the
+  dragged, and starts still with reduced motion or where a frame takes over
+  30 ms (no GPU). Without WebGL or its file, the
   map shows alone. It is about 200 lines of plain WebGL rather than a 3D
   library. Low relief is stretched, at most six times; snow follows a rough
   snow line by latitude.
