@@ -87,7 +87,8 @@ export function PeakModel({ data, hidden, onFail }: Props) {
     let request = requestAnimationFrame(function step(now) {
       if (dragged.current === null) {
         angle.current += (now - last) * SPEED;
-        draw.current?.(angle.current);
+        // Waiting keeps frames from queuing up faster than they are drawn.
+        draw.current?.(angle.current, true);
       }
       last = now;
       request = requestAnimationFrame(step);
