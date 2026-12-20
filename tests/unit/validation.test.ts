@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { distanceKm, winRadiusKm } from '../../src/lib/rules';
 import type { FrameData, LatLon } from '../../src/lib/types';
+import { SIZE } from '../../src/map/terrain';
 import { country, DATA, index } from './data';
 
 const BUDGET = 150 * 1024;
@@ -57,7 +58,9 @@ describe.each(entries.map((e) => e.code))('%s', (code) => {
       expect(geoArea(frame.outline)).toBeLessThan(2 * Math.PI);
       if (frame.id === 'inset') expect(frame.name).toBeDefined();
     }
-    expect(size).toBeLessThan(BUDGET);
+    const terrain = statSync(`${DATA}terrain/${code}.bin`).size;
+    expect(terrain).toBe(SIZE * SIZE * 2);
+    expect(size + terrain).toBeLessThan(BUDGET);
   });
 
   it('has its summit in the country, with the win radius of the rules', () => {

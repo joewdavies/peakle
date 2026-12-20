@@ -9,6 +9,7 @@ import {
   guessButton,
   map,
   markers,
+  model,
   MISSES,
   open,
   pin,
@@ -36,6 +37,9 @@ test('winning on the third guess: card and share text agree', async ({
   const result = page.getByRole('region', { name: 'Game result' });
   await expect(result.getByText('Dufourspitze', { exact: true })).toBeVisible();
   await expect(result.getByText('4,634 m · Switzerland')).toBeVisible();
+  await expect(model(page)).toBeVisible();
+  await page.getByText('Map', { exact: true }).click();
+  await expect(model(page)).toBeHidden();
   await expect(page.getByTestId('spike')).toBeAttached();
   await expect(markers(page)).toHaveCount(3);
   await expect(page.getByText('3/6', { exact: true })).toBeVisible();
@@ -198,6 +202,68 @@ test('a finished game shows its result on reload', async ({ page }) => {
   expect((await shared(page)).split('\n')[0]).toBe('Peakle #66 1/6');
 });
 
+test('the 3D model turns, pauses and gives way to the map', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const counted = window as unknown as { draws: number };
+    counted.draws = 0;
+    const draw = WebGLRenderingContext.prototype.drawElements;
+    WebGLRenderingContext.prototype.drawElements = function (...args) {
+      counted.draws += 1;
+      draw.apply(this, args);
+    };
+  });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(model(page)).toBeVisible();
+  const pause = page.getByRole('button', { name: 'Pause rotation' });
+  await pause.scrollIntoViewIfNeeded();
+  const turned = () =>
+    page.evaluate(() => (window as unknown as { draws: number }).draws);
+  const before = await turned();
+  await expect.poll(turned).toBeGreaterThan(before);
+
+  await pause.click();
+  await expect(
+    page.getByRole('button', { name: 'Start rotation' }),
+  ).toBeVisible();
+  await page.waitForTimeout(100);
+  const paused = await turned();
+  await page.waitForTimeout(300);
+  expect(await turned()).toBe(paused);
+
+  const box = (await model(page).boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 160, box.y + 100);
+  await page.mouse.up();
+  expect(await turned()).toBeGreaterThan(paused);
+
+  await page.getByRole('radio', { name: '3D model' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('spike')).toBeAttached();
+  await page.keyboard.press('ArrowLeft');
+  await expect(model(page)).toBeVisible();
+});
+
+test('with reduced motion the model waits to be started', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(
+    page.getByRole('button', { name: 'Start rotation' }),
+  ).toBeVisible();
+});
+
+test('without the model the result shows the map', async ({ page }) => {
+  await page.route('**/data/terrain/*', (route) => route.abort());
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(page.getByTestId('spike')).toBeAttached();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+});
+
 /** Places in Denmark, whose summit is in Greenland. */
 const DANISH_MISSES = [
   { lat: 56.0, lon: 9.3 },
@@ -259,7 +325,9 @@ for (const theme of ['light', 'dark'] as const) {
       ).toEqual([]);
     await check();
     await tapAt(page, 'ES', dataFor('ES').summit);
-    await page.getByRole('region', { name: 'Game result' }).waitFor();
+    await expect(model(page)).toBeVisible();
+    await check();
+    await page.getByText('Map', { exact: true }).click();
     await check();
   });
 }

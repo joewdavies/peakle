@@ -149,7 +149,7 @@ when it does.
 | Borders and rivers              | [Natural Earth](https://www.naturalearthdata.com/) 1:10m                                                     | Public domain                                                                                       |
 | Summits, heights, ranges, names | [Wikidata](https://www.wikidata.org/)                                                                        | CC0                                                                                                 |
 | Cross-check only (not shipped)  | [List of elevation extremes by country](https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country) | CC BY-SA                                                                                            |
-| Relief shading                  | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen)                                | Open data, [attribution required](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+| Relief shading and 3D summits   | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen)                                | Open data, [attribution required](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 The few positions and heights taken from Wikipedia instead of Wikidata are facts
 listed in `overrides.yaml`.
@@ -160,7 +160,8 @@ Borders are Natural Earth's German point of view (see
 <details>
 <summary><b>Terrain Tiles attribution</b></summary>
 
-The tiles are shaded into small grey pictures here.
+The tiles are shaded into small grey pictures here, and resampled into a small
+height grid around each summit.
 
 - ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and
   funded under National Science Foundation awards 1043681, 1559691, and 1542736;

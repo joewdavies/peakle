@@ -109,7 +109,8 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 - **Rivers:** at most 16 per frame, by Natural Earth's rank then length,
   including its regional supplements.
 - **Budget** counts a country's compressed JSON and its pictures together. The
-  largest is about 40 KB.
+  largest is about 73 KB, of which 32 KB is the terrain grid, fetched only when
+  the game ends.
 - **Range names** follow Wikidata, except where it was wrong, too narrow or not
   in English.
 
@@ -117,6 +118,12 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 
 - The map sits in the kit's clue card; the factsheet follows the result, as in
   the other games.
+- **3D summit:** the result opens on a turning model of the 20 km around the
+  summit, with a switch to the map and its guesses. It can be paused and
+  dragged, and starts still with reduced motion. Without WebGL or its file, the
+  map shows alone. It is about 200 lines of plain WebGL rather than a 3D
+  library. Low relief is stretched, at most six times; snow follows a rough
+  snow line by latitude.
 - The result card's Wikipedia link goes to the summit's article, its flag and
   badge name the country.
 - Guesses are named `#1` to `#6`, matching the numbered markers. They are saved

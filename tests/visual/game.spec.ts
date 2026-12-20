@@ -6,7 +6,14 @@ import {
   settle,
   shot,
 } from '@joewdavies/minigame-kit/playwright';
-import { dataFor, map, MISSES, pixelOf, tapAt as tap } from '../e2e/peakle';
+import {
+  dataFor,
+  map,
+  MISSES,
+  model,
+  pixelOf,
+  tapAt as tap,
+} from '../e2e/peakle';
 
 const DAY = '2027-02-10T12:00:00+01:00';
 
@@ -62,7 +69,7 @@ for (const theme of ['light', 'dark'] as const) {
     await shot(page, `${theme}-all-clues`);
 
     await tap(page, 'CH', MISSES[5]!);
-    await page.getByRole('region', { name: 'Game result' }).waitFor();
+    await expect(model(page)).toBeVisible();
     await settle(page);
     await shot(page, `${theme}-lost`);
   });
@@ -72,7 +79,8 @@ for (const theme of ['light', 'dark'] as const) {
     await settle(page);
     await shot(page, `${theme}-inset`);
     await tap(page, 'ES', dataFor('ES').summit);
-    await page.getByRole('region', { name: 'Game result' }).waitFor();
+    await expect(model(page)).toBeVisible();
+    await page.getByText('Map', { exact: true }).click();
     await reliefLoaded(page);
     await settle(page);
     await shot(page, `${theme}-won`);

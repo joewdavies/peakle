@@ -78,6 +78,22 @@ const rows: Row[] = [
     'Carte du point culminant et de vos essais :',
     'Karte mit dem höchsten Punkt und deinen Versuchen:',
   ],
+  ['View', 'Vista', 'Vue', 'Ansicht'],
+  ['3D model', 'Modelo 3D', 'Modèle 3D', '3D-Modell'],
+  ['Map', 'Mapa', 'Carte', 'Karte'],
+  ['3D model of', 'Modelo 3D de', 'Modèle 3D :', '3D-Modell von'],
+  [
+    'Pause rotation',
+    'Pausar el giro',
+    'Arrêter la rotation',
+    'Drehung anhalten',
+  ],
+  [
+    'Start rotation',
+    'Iniciar el giro',
+    'Lancer la rotation',
+    'Drehung starten',
+  ],
   ['centre', 'centro', 'centre', 'Mitte'],
   [
     'outside the country',

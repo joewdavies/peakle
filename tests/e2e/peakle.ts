@@ -44,6 +44,10 @@ export async function open(page: Page, code: string) {
 export const map = (page: Page) =>
   page.getByRole('application', { name: /^(Map of|Karte von)/ });
 
+/** The 3D summit of the result, once it is drawn. */
+export const model = (page: Page) =>
+  page.locator('[data-testid="model"][data-ready="true"] canvas');
+
 export const markers = (page: Page) => page.getByTestId('marker');
 
 /** Where a place is on the playing map, in pixels from its corner. */
@@ -70,7 +74,10 @@ export async function tapAt(page: Page, code: string, place: LatLon) {
   await map(page).click({ position });
   await expect(pin(page)).toBeVisible();
   await guessButton(page).click();
-  await expect(markers(page)).toHaveCount(taps + 1);
+  // The last guess soon swaps the map for the result.
+  await expect(
+    markers(page).nth(taps).or(page.getByTestId('model')),
+  ).toBeAttached();
 }
 
 /** Places in Switzerland far enough from the Dufourspitze to miss. */

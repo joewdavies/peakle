@@ -59,3 +59,7 @@ summit_tolerance_km: 6
 
 budget_kb: 150
 relief_max_px: 600
+# The 3D model: a square of ground this wide around the summit, and its grid.
+# src/map/terrain.ts holds the same two numbers.
+terrain_km: 20
+terrain_px: 128

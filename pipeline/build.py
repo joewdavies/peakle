@@ -1,5 +1,6 @@
-"""Build public/data from the cache: one file and one relief picture per frame
-for every eligible country, an index, and report.md.
+"""Build public/data from the cache: one file, one relief picture per frame
+and the ground around the summit for every eligible country, an index, and
+report.md.
 
 Usage: python pipeline/build.py [CODE ...]
 With codes, only those countries are built and the index and report are left
@@ -25,7 +26,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
 
 from geo import Laea, distance_km, mean_position
-from relief import hillshade
+from relief import hillshade, terrain
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "cache"
@@ -432,6 +433,9 @@ def write(country: Country, fact: dict, config: dict) -> int:
         frames.append(entry)
 
     summit = country.summit
+    ground = terrain(summit["lat"], summit["lon"], config["terrain_km"], config["terrain_px"])
+    (OUT / "terrain" / f"{country.code}.bin").write_bytes(ground.tobytes())
+    size += ground.nbytes
     every = [c for f in frames for polygon in f["outline"]["coordinates"] for c in polygon[0]]
     points = np.array(every)
     farthest = float(distance_km(summit["lat"], summit["lon"], points[:, 1], points[:, 0]).max())
@@ -499,7 +503,7 @@ def report(chosen, excluded, difficulty, sizes, failures, sources) -> str:
         "",
         f"- Countries in the game: {len(chosen)}",
         f"- Difficulty 1 / 2 / 3: {levels[1]} / {levels[2]} / {levels[3]}",
-        f"- Largest country (data and relief, as sent): {max(sizes.values()) / 1024:.0f} KB "
+        f"- Largest country (data, relief and terrain, as sent): {max(sizes.values()) / 1024:.0f} KB "
         f"of {sources.config['budget_kb']} KB",
         f"- With an inset: {', '.join(c.code for c in chosen if len(c.frames) > 1)}",
         f"- With no main river: {', '.join(c.code for c in chosen if not any(f['rivers'] for f in c.frames))}",
@@ -538,7 +542,7 @@ def main() -> int:
     sources = Sources(config, overrides)
     wanted = [a.upper() for a in sys.argv[1:]]
     rules = config["eligibility"]
-    for folder in ("countries", "relief"):
+    for folder in ("countries", "relief", "terrain"):
         (OUT / folder).mkdir(parents=True, exist_ok=True)
 
     chosen: list[Country] = []
@@ -592,7 +596,7 @@ def main() -> int:
         index = [{"code": c.code, "difficulty": difficulty[c.code]} for c in chosen]
         (OUT / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n", encoding="utf-8")
         keep = {c.code for c in chosen}
-        for path in [*(OUT / "countries").iterdir(), *(OUT / "relief").iterdir()]:
+        for path in OUT.glob("*/*"):
             if path.stem.split("-")[0] not in keep:
                 path.unlink()
         (ROOT / "report.md").write_text(

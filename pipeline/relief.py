@@ -103,3 +103,14 @@ def hillshade(projection: Laea, extent, rings, max_px: int) -> Image.Image:
     grey = np.where(np.asarray(mask) > 0, grey, 128)
     picture = Image.fromarray(np.round(grey).astype(np.uint8), mode="L")
     return picture.resize((width, height), Image.LANCZOS)
+
+
+def terrain(lat: float, lon: float, width_km: float, size: int) -> np.ndarray:
+    """Metres above the sea on a square grid around a summit, north row first."""
+    # Sampled twice as finely as the grid, then averaged, as for the hillshade.
+    n = size * 2
+    offsets = ((np.arange(n) + 0.5) / n - 0.5) * width_km
+    gx, gy = np.meshgrid(offsets, -offsets)
+    lonlat = Laea(lon, lat).inverse(np.column_stack([gx.ravel(), gy.ravel()]))
+    ground = np.maximum(elevations(lonlat, width_km / n), 0)
+    return np.round(ground.reshape(size, 2, size, 2).mean(axis=(1, 3))).astype("<i2")

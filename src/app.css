@@ -155,6 +155,19 @@
   fill: var(--mantine-color-orange-9);
 }
 
+/* A sideways drag turns the model; an upright one scrolls the page. */
+.peak-model {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.peak-model:active {
+  cursor: grabbing;
+}
+
 .peak-buttons {
   position: absolute;
   top: 0;

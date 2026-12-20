@@ -40,6 +40,7 @@ import {
 } from './lib/rules';
 import type { CountryData, LatLon } from './lib/types';
 import { PeakMap } from './map/PeakMap';
+import { PeakReveal } from './map/PeakReveal';
 
 export function App() {
   const { t } = useLanguage();
@@ -210,12 +211,11 @@ function Game({ day, country, data }: Puzzle) {
                   />
                 }
               />
-              <PeakMap
+              <PeakReveal
                 data={data}
                 country={name}
                 taps={taps}
                 clues={cluesAfter(MAX_TAPS)}
-                result
               />
             </Flex>
           </GameResultSection>

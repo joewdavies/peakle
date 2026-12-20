@@ -21,6 +21,8 @@ Peakle: find the highest point of today's country by tapping the map.
 - Commits and PRs carry no AI attribution.
 - Work on `main`: commit and push straight to it, no feature branches, and only
   when asked.
+- The result opens on the rotating 3D summit (`src/map/PeakModel.tsx`), with a
+  switch to the map. Its data is `public/data/terrain`, from `pipeline/build.py`.
 
 ## Analytics
 
