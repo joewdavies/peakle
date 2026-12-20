@@ -21,6 +21,7 @@ Written by `build.py`. Do not edit.
 | GY | Mount Roraima vs Mount Roraima | position 7 km from the list's article | Guyana's highest ground is on the flank of Mount Roraima by the three-country point; the mountain's summit is in Venezuela. |
 | HR | Dinara vs Dinara | position 22 km from the list's article | Wikidata's position is the summit (Sinjal); the article's is the middle of the range. |
 | MM | Hkakabo Razi | not read from the list | |
+| SA | Jabal Ferwa vs Jabal Soudah | height 3002 m, list 3207 m; position 102 km from the list's article | GPS surveys by E. and M. Gilbertson (doi.org/10.1177/03091333251401102) found Jabal Ferwa 3 m higher than Jabal Sawda, the traditional answer, whose listed 3207 m is some 200 m too much. |
 | SD | Deriba Caldera | not read from the list | |
 | TG | Mount Agou | not read from the list | |
 | TM | Aýrybaba vs Aýrybaba | position 5 km from the list's article | Both positions are on the same ridge; Wikidata's is kept. |
@@ -195,7 +196,7 @@ Written by `build.py`. Do not edit.
 | RS | Midžor | 2169 | Balkan Mountains | 3 | 22 | 50 |
 | RU | Mount Elbrus | 5642 | Greater Caucasus | 1 | 367 | 53 |
 | RW | Mount Karisimbi | 4507 | Virunga Mountains | 1 | 15 | 63 |
-| SA | Jabal Sawda | 3207 | Asir Mountains | 3 | 110 | 40 |
+| SA | Jabal Ferwa | 3002 | Asir Mountains | 3 | 110 | 40 |
 | SD | Deriba Caldera | 3042 | Marrah Mountains | 3 | 94 | 40 |
 | SE | Kebnekaise | 2097 | Scandinavian Mountains | 1 | 66 | 45 |
 | SI | Triglav | 2864 | Triglav Group | 1 | 15 | 50 |

@@ -66,6 +66,11 @@ GE:
     fr: Grand Caucase
     de: Großer Kaukasus
   range_reason: Better known than the Bezengi Wall.
+GH:
+  lat: 7.0269
+  lon: 0.6033
+  reason: Wikidata's position is on a lower hill 4 km to the west. This is the article's, where the terrain
+    is highest.
 GN:
   range: *id001
   range_reason: Wikidata has no range.
@@ -116,6 +121,10 @@ KE:
   reason: Wikidata's position is rounded; this is Batian, the highest peak of Mount Kenya.
   range: false
   range_reason: Stands apart from any named range.
+KR:
+  lat: 33.3617
+  lon: 126.5292
+  reason: Wikidata's position is rounded, 1.7 km down the slope. This is the article's.
 MG:
   range:
     en: Tsaratanana Massif
@@ -123,6 +132,10 @@ MG:
     fr: Massif du Tsaratanana
     de: Tsaratanana-Massiv
   range_reason: Wikidata has no range.
+MM:
+  lat: 28.3283
+  lon: 97.5356
+  reason: Wikidata's position is nearer the rival Gamlang Razi. This is the article's, as on PeakVisor.
 MW:
   lat: -15.9494
   lon: 35.5936
@@ -151,6 +164,23 @@ RS:
 RU:
   range: *id002
   range_reason: Better known than the Bokovoy Range.
+SA:
+  qid: Q125421896
+  lat: 17.92855
+  lon: 43.26553
+  elevation: 3002
+  reason: GPS surveys by E. and M. Gilbertson (doi.org/10.1177/03091333251401102) found Jabal Ferwa 3 m higher
+    than Jabal Sawda, the traditional answer, whose listed 3207 m is some 200 m too much.
+  range:
+    en: Asir Mountains
+    es: Sierra de Asir
+    fr: Asir Mountains
+    de: Asir-Gebirge
+  range_reason: Wikidata has no range.
+SD:
+  lat: 12.9387
+  lon: 24.2354
+  reason: Wikidata's position is inside the caldera. This is the high point of its rim, from Peakbagger.
 TM:
   reason: Both positions are on the same ridge; Wikidata's is kept.
 TZ:
