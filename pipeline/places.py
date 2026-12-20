@@ -131,7 +131,13 @@ def sides(borders: list[tuple[np.ndarray, str, str]]) -> list[dict]:
     for code, points in room.items():
         # Anywhere with room for a name, nearest the summit first: the model
         # takes the first that is in view and clear of other names.
-        roomy = sorted((x * x + y * y, x, y) for space, x, y in points if space > 0.04)
+        # Well inside the country, as a map sets an area's name, so that two
+        # names do not meet at the border; then about halfway out from the summit,
+        # clear of its label.
+        roomy = sorted(
+            ((-min(space, 0.3), abs(np.hypot(x, y) - 0.5), x, y) for space, x, y in points if space > 0.04)
+        )
+        roomy = [(0, x, y) for _, _, x, y in roomy]
         # Every one for a strip, every third for a country with room to spare.
         spots = [[round(float(x), 2), round(float(y), 2)] for _, x, y in roomy[:: 1 if len(roomy) < 90 else 3]]
         if not spots:

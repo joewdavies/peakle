@@ -38,6 +38,13 @@ type Props = {
 /** How long a country's place stays blocked before its name moves on. */
 const PATIENCE_MS = 600;
 /** Which of its places each country's name is at, and since when it is blocked. */
+/** A name must be clear this long to appear, and covered this long to go. */
+const APPEAR_MS = 700;
+const VANISH_MS = 250;
+const showing = new WeakMap<
+  HTMLElement,
+  { on: boolean; since: number | null }
+>();
 const stays = new WeakMap<
   HTMLElement,
   { at: number; blocked: number | null }
@@ -47,7 +54,8 @@ const stays = new WeakMap<
  * Moves each label to its place. The summit's is first and always shows. A
  * country's name stays at its place, the way a map keeps a name where it is
  * set: if something covers the place it fades out, and only if that lasts does
- * it fade in at the next place. Any other label shows if it is in view and
+ * it fade in at the next place. A name comes only once clear for a while and
+ * goes only once covered for a moment, so a near miss does not make it flicker. Any other label shows if it is in view and
  * clear. Fading, not jumping, is how a label comes and goes.
  */
 function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
@@ -73,7 +81,9 @@ function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
         top >= 0 &&
         box[2] <= clientWidth &&
         box[3] <= clientHeight &&
-        shown.every(
+        // A country's name yields only to the summit's: names of the two sides
+        // are far apart on the land, and must not blink as their boxes graze.
+        (count > 1 ? shown.slice(0, 1) : shown).every(
           ([l, t, r, b]) =>
             box[0] > r || box[2] < l || box[1] > b || box[3] < t,
         );
@@ -100,8 +110,30 @@ function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
       placed = fits(choices[0]!);
       if (i > 0 && choices[0]!.hidden) placed.clear = false;
     }
-    const show = i === 0 || placed.clear;
-    if (show) shown.push([...placed.box]);
+    const want = i === 0 || placed.clear;
+    const state = showing.get(label) ?? { on: false, since: null };
+    showing.set(label, state);
+    if (want === state.on) state.since = null;
+    else {
+      state.since ??= now;
+      const wait = moving ? (want ? APPEAR_MS : VANISH_MS) : 0;
+      if (now - state.since >= wait) {
+        state.on = want;
+        state.since = null;
+      }
+    }
+    // A name on view keeps its room, whatever is about to appear.
+    const show = state.on;
+    if (show) {
+      const [l, t, r, b] = placed.box;
+      // The summit's stem is a line, so names may pass under it.
+      shown.push([
+        l,
+        t,
+        r,
+        i === 0 ? t + label.firstElementChild!.clientHeight : b,
+      ]);
+    }
     const [left, top] = placed.box;
     label.style.transform = `translate(${left}px, ${top}px)`;
     label.style.opacity = show ? '1' : '0';

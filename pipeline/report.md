@@ -126,7 +126,7 @@ Written by `build.py`. Do not edit.
 | GA | Mont Bengoué | 1070 |  | 3 | 38 | 55 |
 | GB | Ben Nevis | 1345 | Grampian Mountains | 1 | 56 | 49 |
 | GE | Shkhara | 5193 | Greater Caucasus | 2 | 25 | 48 |
-| GH | Mount Afadja | 885 | Akwapim Hills | 3 | 35 | 50 |
+| GH | Mount Afadja | 885 | Akwapim Hills | 3 | 35 | 51 |
 | GN | Mount Richard-Molard | 1752 | Nimba Range | 2 | 41 | 53 |
 | GQ | Pico Basilé | 3011 | Cameroon line | 1 | 35 | 37 |
 | GT | Volcán Tajumulco | 4203 | Sierra Madre de Chiapas | 3 | 25 | 54 |
