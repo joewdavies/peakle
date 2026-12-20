@@ -50,13 +50,14 @@ const stays = new WeakMap<
  * it fade in at the next place. Any other label shows if it is in view and
  * clear. Fading, not jumping, is how a label comes and goes.
  */
-function moveLabels(box: HTMLElement, spots: Spot[]): boolean {
+function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
   const { clientWidth, clientHeight } = box;
   const labels = [...box.children] as HTMLElement[];
   const sizes = labels.map((label) => [label.offsetWidth, label.offsetHeight]);
   const shown: [number, number, number, number][] = [];
   const now = performance.now();
-  let waiting = false;
+  // Still, there is no turning to hop through, so it need not wait.
+  const patience = moving ? PATIENCE_MS : 0;
   let next = 0;
   labels.forEach((label, i) => {
     const [width, height] = sizes[i] as [number, number];
@@ -89,11 +90,9 @@ function moveLabels(box: HTMLElement, spots: Spot[]): boolean {
         const other = choices.findIndex(
           (spot, k) => k !== stay.at && fits(spot).clear,
         );
-        if (other >= 0) {
-          if (now - stay.blocked >= PATIENCE_MS) {
-            stay.at = other;
-            stay.blocked = null;
-          } else waiting = true;
+        if (other >= 0 && now - stay.blocked >= patience) {
+          stay.at = other;
+          stay.blocked = null;
         }
       }
       placed = fits(choices[stay.at]!);
@@ -107,7 +106,6 @@ function moveLabels(box: HTMLElement, spots: Spot[]): boolean {
     label.style.transform = `translate(${left}px, ${top}px)`;
     label.style.opacity = show ? '1' : '0';
   });
-  return waiting;
 }
 
 async function load(code: string) {
@@ -140,6 +138,8 @@ export function PeakModel({ data, hidden, onFail }: Props) {
   const reducedMotion = useReducedMotion();
   const [chosen, setChosen] = useState<boolean | null>(null);
   const turning = chosen ?? !(reducedMotion || slow);
+  const turningRef = useRef(turning);
+  turningRef.current = turning;
 
   const { code, summit } = data;
   useEffect(() => {
@@ -167,7 +167,6 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       setOnScreen(entries.at(-1)!.isIntersecting),
     );
 
-    let wake: ReturnType<typeof setTimeout>;
     load(code)
       .then(({ heights, around }) => {
         if (gone) return;
@@ -191,10 +190,11 @@ export function PeakModel({ data, hidden, onFail }: Props) {
         setSlow(performance.now() - start > SLOW_MS);
         draw.current = (...how) => {
           const spots = paint(...how);
-          // Still, no frame would come to see the wait through.
-          clearTimeout(wake);
-          if (moveLabels(labels.current!, spots))
-            wake = setTimeout(() => draw.current?.(view.current), PATIENCE_MS);
+          moveLabels(
+            labels.current!,
+            spots,
+            turningRef.current || pointers.current.size > 0,
+          );
           return spots;
         };
         resize.observe(element);
@@ -204,7 +204,6 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       .catch(fail);
     return () => {
       gone = true;
-      clearTimeout(wake);
       element.removeEventListener('webglcontextlost', fail);
       element.removeEventListener('touchstart', keep);
       element.removeEventListener('touchmove', keep);
