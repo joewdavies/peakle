@@ -170,6 +170,12 @@ const rows: Row[] = [
     'Gipfel, Höhen und Gebirge:',
   ],
   ['Relief:', 'Relieve:', 'Relief :', 'Relief:'],
+  [
+    '3D model, borders and places:',
+    'Modelo 3D, fronteras y lugares:',
+    'Modèle 3D, frontières et lieux :',
+    '3D-Modell, Grenzen und Orte:',
+  ],
   ['sources', 'fuentes', 'sources', 'Quellen'],
   [
     'Borders shown do not imply any position on disputed territories. Where a summit, its height or its owner is disputed, the game follows one common source and takes no side.',

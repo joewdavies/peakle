@@ -90,7 +90,11 @@ function About() {
         <Anchor href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
           {t('sources')}
         </Anchor>
-        ).
+        ). {t('3D model, borders and places:')}{' '}
+        <Anchor href="https://www.openstreetmap.org/copyright">
+          © OpenStreetMap contributors
+        </Anchor>{' '}
+        (ODbL), <Anchor href="https://overturemaps.org/">Overture Maps</Anchor>.
       </Text>
       <Text size="xs" c="dimmed" lang="en">
         {TERRAIN_CREDITS}

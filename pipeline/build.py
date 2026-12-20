@@ -26,6 +26,7 @@ from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
 
 from geo import Laea, distance_km, mean_position
+from places import surroundings
 from relief import hillshade, terrain
 
 ROOT = Path(__file__).resolve().parent
@@ -435,7 +436,10 @@ def write(country: Country, fact: dict, config: dict) -> int:
     summit = country.summit
     ground = terrain(summit["lat"], summit["lon"], config["terrain_km"], config["terrain_px"])
     (OUT / "terrain" / f"{country.code}.bin").write_bytes(ground.tobytes())
-    size += ground.nbytes
+    around = surroundings(summit["lat"], summit["lon"], config["terrain_km"], summit["names"])
+    around_text = json.dumps(around, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    (OUT / "terrain" / f"{country.code}.json").write_bytes(around_text)
+    size += ground.nbytes + len(gzip.compress(around_text, 9))
     every = [c for f in frames for polygon in f["outline"]["coordinates"] for c in polygon[0]]
     points = np.array(every)
     farthest = float(distance_km(summit["lat"], summit["lon"], points[:, 1], points[:, 0]).max())

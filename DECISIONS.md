@@ -126,6 +126,13 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
   map shows alone. It is about 200 lines of plain WebGL rather than a 3D
   library. Low relief is stretched, at most six times; snow follows a rough
   snow line by latitude.
+- **On the model:** the summit is labelled, at the highest ground within 1 km of
+  its coordinates. Borders, peaks and settlements are OpenStreetMap's, because
+  Natural Earth's borders can be over 1 km off, too much for a 20 km square.
+  Disputed borders are dotted. Names hide where land or another name covers
+  them. Two fingers or the buttons zoom, about the summit.
+- The data comes from Overture Maps, which publishes it for bulk use:
+  OpenStreetMap's query servers ask automated tools to stay away.
 - The result card's Wikipedia link goes to the summit's article, its flag and
   badge name the country.
 - Guesses are named `#1` to `#6`, matching the numbered markers. They are saved

@@ -45,4 +45,14 @@ export type CountryData = {
   fact: Fact;
 };
 
+/**
+ * What OpenStreetMap has around the summit, in public/data/terrain. Positions
+ * are on the model's square: x east and y south, each from -1 to 1.
+ */
+export type Surroundings = {
+  borders: [number, number][][];
+  disputed: [number, number][][];
+  places: { names: Names; at: [number, number]; peak: boolean }[];
+};
+
 export type LatLon = { lat: number; lon: number };

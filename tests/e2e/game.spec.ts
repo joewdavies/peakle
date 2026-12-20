@@ -35,7 +35,10 @@ test('winning on the third guess: card and share text agree', async ({
 
   await expect(heading(page)).toHaveText('You won!');
   const result = page.getByRole('region', { name: 'Game result' });
-  await expect(result.getByText('Dufourspitze', { exact: true })).toBeVisible();
+  // The card's headline, before the label on the model.
+  await expect(
+    result.getByText('Dufourspitze', { exact: true }).first(),
+  ).toBeVisible();
   await expect(result.getByText('4,634 m · Switzerland')).toBeVisible();
   await expect(model(page)).toBeVisible();
   await page.getByText('Map', { exact: true }).click();
@@ -230,6 +233,7 @@ test('the 3D model turns, pauses and gives way to the map', async ({
     page.evaluate(() => (window as unknown as { draws: number }).draws);
   const before = await turned();
   await expect.poll(turned).toBeGreaterThan(before);
+  await expect(page.getByTestId('peak-label')).toHaveText('Dufourspitze');
 
   await pause.click();
   await expect(
@@ -252,6 +256,56 @@ test('the 3D model turns, pauses and gives way to the map', async ({
   await expect(page.getByTestId('spike')).toBeAttached();
   await page.keyboard.press('ArrowLeft');
   await expect(model(page)).toBeVisible();
+});
+
+/** How far apart the first place and the summit are drawn. */
+const spread = async (page: import('@playwright/test').Page) => {
+  const [summit, place] = await Promise.all([
+    page.getByTestId('peak-label').boundingBox(),
+    page.locator('.peak-place').first().boundingBox(),
+  ]);
+  return Math.hypot(
+    place!.x + place!.width / 2 - summit!.x - summit!.width / 2,
+    place!.y + place!.height - summit!.y - summit!.height,
+  );
+};
+
+test('the model zooms with its buttons', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(model(page)).toBeVisible();
+  const before = await spread(page);
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  expect(await spread(page)).toBeGreaterThan(before * 1.3);
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  expect(await spread(page)).toBeCloseTo(before, 0);
+});
+
+test('two fingers zoom the model', async ({ page, browserName, hasTouch }) => {
+  test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(model(page)).toBeVisible();
+  await model(page).scrollIntoViewIfNeeded();
+  const before = await spread(page);
+  const box = (await model(page).boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const session = await page.context().newCDPSession(page);
+  // Up and down, the way one finger would scroll the page.
+  const touch = (type: string, spreads: number[]) =>
+    session.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: spreads.map((dy, id) => ({ x, y: y + dy, id })),
+    });
+  await touch('touchStart', [-20]);
+  await touch('touchStart', [-20, 20]);
+  for (const reach of [30, 40, 50, 60]) {
+    await touch('touchMove', [-reach, reach]);
+  }
+  await touch('touchEnd', []);
+  expect(await spread(page)).toBeGreaterThan(before * 2);
 });
 
 test('with reduced motion the model waits to be started', async ({ page }) => {

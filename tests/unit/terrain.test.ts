@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { buildMesh, SIZE, snowLine } from '../../src/map/terrain';
+import { buildMesh, camera, SIZE, snowLine } from '../../src/map/terrain';
 
 const FLOATS = 7;
 
@@ -25,4 +25,33 @@ it('builds level ground without dividing by nothing', () => {
 it('puts the snow line higher in the tropics', () => {
   expect(snowLine(0)).toBeGreaterThan(5000);
   expect(snowLine(-46)).toBeLessThan(3500);
+});
+
+it('finds the summit near the middle, not a higher one further off', () => {
+  const heights = new Int16Array(SIZE * SIZE).fill(1000);
+  heights[10 * SIZE + 10] = 5000;
+  const summit = 60 * SIZE + 66;
+  heights[summit] = 3000;
+  const { vertices, peak } = buildMesh(heights);
+  const at = summit * FLOATS;
+  [...vertices.slice(at, at + 3)].forEach((value, i) =>
+    expect(value).toBeCloseTo(peak[i]!),
+  );
+});
+
+it('keeps the block in the picture at every angle', () => {
+  for (const aspect of [0.8, 1, 2.2]) {
+    for (let angle = 0; angle < 7; angle += 0.1) {
+      const place = camera(angle, 0.24, aspect);
+      for (const x of [-1, 1]) {
+        for (const z of [-1, 1]) {
+          for (const y of [-0.12, 0.6]) {
+            const [across, up, , away] = place([x, y, z]);
+            expect(Math.abs(across / away)).toBeLessThan(1);
+            expect(Math.abs(up / away)).toBeLessThan(1);
+          }
+        }
+      }
+    }
+  }
 });

@@ -168,6 +168,99 @@
   cursor: grabbing;
 }
 
+/* Names over the model, each standing on its place. */
+.peak-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.peak-label,
+.peak-place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+
+/* The summit: its name on a stem, with a dot where it stands. */
+.peak-label {
+  padding-bottom: 28px;
+}
+
+.peak-label span {
+  display: block;
+  padding: 2px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+
+.peak-label::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 28px;
+  border: solid var(--mantine-color-body);
+  border-width: 0 1px;
+  background: var(--mantine-color-text);
+}
+
+.peak-label::after,
+.peak-place::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--mantine-color-body);
+  border-radius: 50%;
+  background: var(--mantine-color-orange-8);
+}
+
+/* Dark on light in both themes: it lies on the land, not on the page. */
+.peak-place {
+  padding-bottom: 4px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-black);
+  text-shadow:
+    0 0 2px var(--mantine-color-white),
+    0 0 2px var(--mantine-color-white),
+    0 0 3px var(--mantine-color-white),
+    0 0 4px var(--mantine-color-white);
+}
+
+.peak-place::after {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--mantine-color-white);
+  background: var(--mantine-color-black);
+}
+
+/* A triangle for a peak, a dot for a settlement. */
+.peak-place.summit::after {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.peak-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 4px;
+  background: var(--mantine-color-body);
+}
+
 .peak-buttons {
   position: absolute;
   top: 0;

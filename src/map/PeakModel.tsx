@@ -1,15 +1,27 @@
-import { ActionIcon, Center, Loader } from '@mantine/core';
+import { ActionIcon, Anchor, Center, Loader } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
+import {
+  IconMinus,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlus,
+} from '@tabler/icons-react';
 import { useLanguage } from '@joewdavies/minigame-kit';
 import { useEffect, useRef, useState } from 'react';
-import type { CountryData } from '../lib/types';
-import { createTerrain, SIZE, type Draw } from './terrain';
+import type { CountryData, Surroundings } from '../lib/types';
+import {
+  createTerrain,
+  SIZE,
+  type Draw,
+  type ModelView,
+  type Spot,
+} from './terrain';
 
 /** Radians a millisecond: once round in half a minute. */
 const SPEED = (2 * Math.PI) / 30_000;
 /** A frame slower than this, as without a GPU, would hold up the page. */
 const SLOW_MS = 30;
+const MAX_ZOOM = 4;
 
 type Props = {
   data: CountryData;
@@ -19,14 +31,59 @@ type Props = {
   onFail: () => void;
 };
 
-/** The land around the summit in 3D, turning until it is paused or dragged. */
+/** Moves each label to its place; the summit's is first and always shows. */
+function moveLabels(box: HTMLElement, spots: Spot[]) {
+  const { clientWidth, clientHeight } = box;
+  const labels = [...box.children] as HTMLElement[];
+  const sizes = labels.map((label) => [label.offsetWidth, label.offsetHeight]);
+  const shown: [number, number, number, number][] = [];
+  labels.forEach((label, i) => {
+    const spot = spots[i]!;
+    const [width, height] = sizes[i] as [number, number];
+    const x = spot.x * clientWidth;
+    const y = spot.y * clientHeight;
+    const left = x - width / 2;
+    const top = y - height;
+    const clear =
+      left >= 0 &&
+      top >= 0 &&
+      left + width <= clientWidth &&
+      y <= clientHeight &&
+      shown.every(
+        ([l, t, r, b]) =>
+          left > r || left + width < l || top > b || top + height < t,
+      );
+    const show = i === 0 || (clear && !spot.hidden);
+    if (show) shown.push([left, top, left + width, top + height]);
+    label.style.transform = `translate(${left}px, ${top}px)`;
+    label.style.visibility = show ? 'inherit' : 'hidden';
+  });
+}
+
+async function load(code: string) {
+  const path = `${import.meta.env.BASE_URL}data/terrain/${code}`;
+  const [ground, around] = await Promise.all(
+    [`${path}.bin`, `${path}.json`].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return response;
+    }),
+  );
+  const heights = new Int16Array(await ground!.arrayBuffer());
+  if (heights.length !== SIZE * SIZE) throw new Error('wrong size');
+  return { heights, around: (await around!.json()) as Surroundings };
+}
+
+/** The land around the summit in 3D, turning until it is paused or held. */
 export function PeakModel({ data, hidden, onFail }: Props) {
   const { t, language } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
   const draw = useRef<Draw | null>(null);
-  const angle = useRef(0);
-  const dragged = useRef<number | null>(null);
-  const [ready, setReady] = useState(false);
+  const view = useRef<ModelView>({ angle: 0, zoom: 1 });
+  const pointers = useRef(new Map<number, [number, number]>());
+  const [places, setPlaces] = useState<Surroundings['places'] | null>(null);
+  const ready = places !== null;
   const [onScreen, setOnScreen] = useState(false);
   const [slow, setSlow] = useState(false);
   // Until the player chooses, the system decides.
@@ -42,53 +99,68 @@ export function PeakModel({ data, hidden, onFail }: Props) {
       if (!gone) onFail();
     };
     element.addEventListener('webglcontextlost', fail);
+    // One finger up or down scrolls the page, but two belong to the model.
+    const keep = (event: TouchEvent) => {
+      if (event.touches.length > 1) event.preventDefault();
+    };
+    element.addEventListener('touchstart', keep, { passive: false });
+    element.addEventListener('touchmove', keep, { passive: false });
     const fit = () => {
       if (!element.clientWidth) return;
       const ratio = Math.min(devicePixelRatio, 2);
       element.width = Math.round(element.clientWidth * ratio);
       element.height = Math.round(element.clientHeight * ratio);
-      draw.current?.(angle.current);
+      draw.current?.(view.current);
     };
     const resize = new ResizeObserver(fit);
     const seen = new IntersectionObserver((entries) =>
       setOnScreen(entries.at(-1)!.isIntersecting),
     );
 
-    fetch(`${import.meta.env.BASE_URL}data/terrain/${code}.bin`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const heights = new Int16Array(await response.arrayBuffer());
+    load(code)
+      .then(({ heights, around }) => {
         if (gone) return;
-        if (heights.length !== SIZE * SIZE) throw new Error('wrong size');
-        draw.current = createTerrain(element, heights, summit.lat);
-        if (!draw.current) throw new Error('no WebGL');
+        const paint = createTerrain(element, heights, summit.lat, around);
+        if (!paint) throw new Error('no WebGL');
         // The first frame also sets up, so time the second.
         fit();
-        draw.current(angle.current, true);
+        paint(view.current, true);
         const start = performance.now();
-        draw.current(angle.current, true);
+        paint(view.current, true);
         setSlow(performance.now() - start > SLOW_MS);
+        draw.current = (...how) => {
+          const spots = paint(...how);
+          moveLabels(labels.current!, spots);
+          return spots;
+        };
         resize.observe(element);
         seen.observe(element);
-        setReady(true);
+        setPlaces(around.places);
       })
       .catch(fail);
     return () => {
       gone = true;
       element.removeEventListener('webglcontextlost', fail);
+      element.removeEventListener('touchstart', keep);
+      element.removeEventListener('touchmove', keep);
       resize.disconnect();
       seen.disconnect();
     };
   }, [code, summit, onFail]);
 
+  // New labels, or longer names in another language, need placing.
+  useEffect(() => {
+    draw.current?.(view.current);
+  }, [places, language]);
+
   useEffect(() => {
     if (!ready || !onScreen || !turning) return;
     let last = performance.now();
     let request = requestAnimationFrame(function step(now) {
-      if (dragged.current === null) {
-        angle.current += (now - last) * SPEED;
+      if (pointers.current.size === 0) {
+        view.current.angle += (now - last) * SPEED;
         // Waiting keeps frames from queuing up faster than they are drawn.
-        draw.current?.(angle.current, true);
+        draw.current?.(view.current, true);
       }
       last = now;
       request = requestAnimationFrame(step);
@@ -96,15 +168,37 @@ export function PeakModel({ data, hidden, onFail }: Props) {
     return () => cancelAnimationFrame(request);
   }, [ready, onScreen, turning]);
 
+  const zoom = (factor: number) => {
+    const next = view.current.zoom * factor;
+    view.current.zoom = Math.min(MAX_ZOOM, Math.max(1, next));
+    draw.current?.(view.current);
+  };
+
+  // One finger turns the model; two zoom it.
   const onPointerMove = (event: React.PointerEvent) => {
-    if (dragged.current === null) return;
-    angle.current += (event.clientX - dragged.current) * 0.01;
-    dragged.current = event.clientX;
-    draw.current?.(angle.current);
+    const before = pointers.current.get(event.pointerId);
+    if (!before) return;
+    const now: [number, number] = [event.clientX, event.clientY];
+    pointers.current.set(event.pointerId, now);
+    const other = [...pointers.current].find(([p]) => p !== event.pointerId);
+    if (other) {
+      const [x, y] = other[1];
+      const apart = Math.hypot(before[0] - x, before[1] - y);
+      if (apart > 0) zoom(Math.hypot(now[0] - x, now[1] - y) / apart);
+      return;
+    }
+    view.current.angle += ((now[0] - before[0]) * 0.01) / view.current.zoom;
+    draw.current?.(view.current);
   };
-  const release = () => {
-    dragged.current = null;
+  const release = (event: React.PointerEvent) => {
+    pointers.current.delete(event.pointerId);
   };
+
+  const button = (name: string, icon: React.ReactNode, run: () => void) => (
+    <ActionIcon size="lg" variant="default" aria-label={t(name)} onClick={run}>
+      {icon}
+    </ActionIcon>
+  );
 
   return (
     <div
@@ -120,26 +214,51 @@ export function PeakModel({ data, hidden, onFail }: Props) {
         aria-label={`${t('3D model of')} ${summit.names[language]}`}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
-          dragged.current = event.clientX;
+          pointers.current.set(event.pointerId, [event.clientX, event.clientY]);
         }}
         onPointerMove={onPointerMove}
         onPointerUp={release}
         onPointerCancel={release}
       />
+      {/* The picture's own name is what a screen reader says. */}
+      <div ref={labels} className="peak-labels" aria-hidden>
+        {ready && (
+          <div className="peak-label" data-testid="peak-label">
+            <span>{summit.names[language]}</span>
+          </div>
+        )}
+        {places?.map(({ names, peak }, i) => (
+          <div key={i} className={peak ? 'peak-place summit' : 'peak-place'}>
+            {names[language]}
+          </div>
+        ))}
+      </div>
       {ready ? (
-        <ActionIcon
-          className="peak-buttons"
-          size="lg"
-          variant="default"
-          aria-label={t(turning ? 'Pause rotation' : 'Start rotation')}
-          onClick={() => setChosen(!turning)}
-        >
-          {turning ? (
-            <IconPlayerPause stroke={1.5} />
-          ) : (
-            <IconPlayerPlay stroke={1.5} />
-          )}
-        </ActionIcon>
+        <>
+          <ActionIcon.Group orientation="vertical" className="peak-buttons">
+            {button(
+              turning ? 'Pause rotation' : 'Start rotation',
+              turning ? (
+                <IconPlayerPause stroke={1.5} />
+              ) : (
+                <IconPlayerPlay stroke={1.5} />
+              ),
+              () => setChosen(!turning),
+            )}
+            {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
+            {button('Zoom out', <IconMinus stroke={1.5} />, () =>
+              zoom(1 / 1.6),
+            )}
+          </ActionIcon.Group>
+          <Anchor
+            className="peak-credit"
+            size="xs"
+            c="dimmed"
+            href="https://www.openstreetmap.org/copyright"
+          >
+            © OpenStreetMap
+          </Anchor>
+        </>
       ) : (
         <Center pos="absolute" inset={0}>
           <Loader aria-label={t('Loading…')} />
