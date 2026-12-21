@@ -101,6 +101,19 @@ const rows: Row[] = [
     'hors du pays',
     'außerhalb des Landes',
   ],
+  ['Full screen', 'Pantalla completa', 'Plein écran', 'Vollbild'],
+  [
+    'Exit full screen',
+    'Salir de pantalla completa',
+    'Quitter le plein écran',
+    'Vollbild beenden',
+  ],
+  [
+    'Full screen map',
+    'Mapa a pantalla completa',
+    'Carte en plein écran',
+    'Karte im Vollbild',
+  ],
   ['Zoom in', 'Acercar', 'Zoom avant', 'Vergrößern'],
   ['Zoom out', 'Alejar', 'Zoom arrière', 'Verkleinern'],
   [

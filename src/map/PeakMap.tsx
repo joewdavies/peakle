@@ -1,6 +1,12 @@
 import { ActionIcon } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconMinus, IconPlus, IconRefresh } from '@tabler/icons-react';
+import {
+  IconMaximize,
+  IconMinimize,
+  IconMinus,
+  IconPlus,
+  IconRefresh,
+} from '@tabler/icons-react';
 import {
   announce,
   Crosshair,
@@ -60,6 +66,8 @@ export function PeakMap({
   const svg = useRef<SVGSVGElement>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<View>(HOME);
+  // Not the browser's own full screen, which iPhones only allow for video.
+  const [full, setFull] = useState(false);
   const playing = !result && !!onTap;
   // Playing, the map is the board; at the end it can still be explored.
   const zoomable = playing || !!result;
@@ -237,7 +245,7 @@ export function PeakMap({
       });
       return;
     }
-    if (!playing && event.pointerType === 'touch') return;
+    if (!playing && !full && event.pointerType === 'touch') return;
     const { start } = gesture.current;
     if (Math.hypot(next[0] - start[0], next[1] - start[1]) > DRAG_PX) {
       gesture.current.tap = false;
@@ -270,7 +278,8 @@ export function PeakMap({
     if (!element || !zoomable) return;
     // Two fingers belong to the map, whatever else the page would do with them.
     const keep = (event: TouchEvent) => {
-      if (event.touches.length > 1) event.preventDefault();
+      if ((full || event.touches.length > 1) && event.cancelable)
+        event.preventDefault();
     };
     element.addEventListener('touchstart', keep, { passive: false });
     element.addEventListener('touchmove', keep, { passive: false });
@@ -292,7 +301,22 @@ export function PeakMap({
       element.removeEventListener('touchstart', keep);
       element.removeEventListener('touchmove', keep);
     };
-  }, [zoomable, width, height]);
+  }, [zoomable, width, height, full]);
+
+  useEffect(() => {
+    if (!full) return;
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = 'hidden';
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFull(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => {
+      root.style.overflow = overflow;
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [full]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === '+' || event.key === '=') zoom(1.6);
@@ -384,7 +408,12 @@ export function PeakMap({
 
   return (
     <div
-      className={result ? 'peak-map peak-map-result' : 'peak-map'}
+      className={`${result ? 'peak-map peak-map-result' : 'peak-map'}${full ? ' peak-map-full' : ''}`}
+      {...(full && {
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-label': t('Full screen map'),
+      })}
       ref={box}
       data-testid="map"
       data-clues={shown}
@@ -528,6 +557,13 @@ export function PeakMap({
         <ActionIcon.Group orientation="vertical" className="peak-buttons">
           {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
           {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}
+          {full
+            ? button('Exit full screen', <IconMinimize stroke={1.5} />, () =>
+                setFull(false),
+              )
+            : button('Full screen', <IconMaximize stroke={1.5} />, () =>
+                setFull(true),
+              )}
           {view.k > 1 &&
             button('Reset view', <IconRefresh stroke={1.5} />, () =>
               setView(HOME),

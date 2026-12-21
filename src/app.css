@@ -35,6 +35,20 @@
   cursor: crosshair;
 }
 
+/* Full screen: one finger pans, as there is no page to scroll. */
+.peak-map.peak-map-full {
+  position: fixed;
+  inset: 0;
+  z-index: var(--mantine-z-index-modal);
+  width: auto;
+  height: auto;
+  background: var(--mantine-color-body);
+}
+
+.peak-map-full svg {
+  touch-action: none;
+}
+
 /* At the end one finger scrolls the page; two zoom the map. */
 .peak-map-result svg {
   touch-action: pan-y;

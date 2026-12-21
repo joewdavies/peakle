@@ -295,6 +295,22 @@ test('the wheel zooms the model, without a key', async ({ page, hasTouch }) => {
   await expect.poll(() => spread(page)).toBeGreaterThan(before * 1.3);
 });
 
+test('the map goes full screen and comes back', async ({ page }) => {
+  await open(page, 'CH');
+  const view = page.viewportSize()!;
+  await page.getByRole('button', { name: 'Full screen', exact: true }).click();
+  const full = page.getByRole('dialog', { name: 'Full screen map' });
+  await expect
+    .poll(async () => (await full.boundingBox())!.width)
+    .toBe(view.width);
+  expect((await full.boundingBox())!.height).toBe(view.height);
+  await page.getByRole('button', { name: 'Exit full screen' }).click();
+  await expect(full).toHaveCount(0);
+  await page.getByRole('button', { name: 'Full screen', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(full).toHaveCount(0);
+});
+
 test('at the end the map names towns and zooms with its buttons', async ({
   page,
 }) => {
