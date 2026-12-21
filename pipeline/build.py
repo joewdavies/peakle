@@ -26,12 +26,13 @@ from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, unary_union
 
 from geo import Laea, distance_km, mean_position
-from places import surroundings
+from places import surroundings, towns
 from relief import hillshade, terrain
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "cache"
 OUT = ROOT.parent / "public" / "data"
+TOWNS = towns()
 LANGUAGES = ["en", "es", "fr", "de"]
 NE_CODES = {"XK": "KOS"}  # Natural Earth gives Kosovo no ISO code.
 
@@ -440,6 +441,9 @@ def write(country: Country, fact: dict, config: dict) -> int:
     around_text = json.dumps(around, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     (OUT / "terrain" / f"{country.code}.json").write_bytes(around_text)
     size += ground.nbytes + len(gzip.compress(around_text, 9))
+    town_text = json.dumps(TOWNS.get(country.code, []), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    (OUT / "towns" / f"{country.code}.json").write_bytes(town_text)
+    size += len(gzip.compress(town_text, 9))
     every = [c for f in frames for polygon in f["outline"]["coordinates"] for c in polygon[0]]
     points = np.array(every)
     farthest = float(distance_km(summit["lat"], summit["lon"], points[:, 1], points[:, 0]).max())
@@ -546,7 +550,7 @@ def main() -> int:
     sources = Sources(config, overrides)
     wanted = [a.upper() for a in sys.argv[1:]]
     rules = config["eligibility"]
-    for folder in ("countries", "relief", "terrain"):
+    for folder in ("countries", "relief", "terrain", "towns"):
         (OUT / folder).mkdir(parents=True, exist_ok=True)
 
     chosen: list[Country] = []

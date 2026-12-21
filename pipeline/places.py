@@ -79,6 +79,37 @@ def fetch(lat: float, lon: float, bounds) -> dict[str, list]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+TOWNS = 80
+TOWN_CLASSES = ["city", "town"]
+
+
+def towns() -> dict[str, list]:
+    """The biggest towns of each country, in the kit's codes: [lat, lon, en, es, fr, de],
+    bigger first (a city before a town, then by population where the source has it)."""
+    path = CACHE / "towns.json"
+    if not path.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        rows = connect().execute(
+            "SELECT country, ST_Y(geometry), ST_X(geometry), names.primary, names.common, class, population "
+            f"FROM read_parquet('{RELEASE}/theme=divisions/type=division/*') "
+            f"WHERE subtype = 'locality' AND class IN {tuple(TOWN_CLASSES)} AND names.primary IS NOT NULL"
+        ).fetchall()
+        path.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    found: dict[str, list] = {}
+    for country, lat, lon, primary, common, kind, population in sorted(
+        json.loads(path.read_text(encoding="utf-8")),
+        key=lambda row: (TOWN_CLASSES.index(row[5]), -(row[6] or 0), row[3]),
+    ):
+        names = names_of(primary, common)
+        code = KIT.get(country, country)
+        if not names:
+            continue
+        mine = found.setdefault(code, [])
+        if len(mine) < TOWNS and all(names["en"] != other[2] for other in mine):
+            mine.append([round(lat, 4), round(lon, 4), *(names[language] for language in LANGUAGES)])
+    return found
+
+
 def lines_of(geometry) -> list[LineString]:
     parts = getattr(geometry, "geoms", [geometry])
     return [part for part in parts if part.geom_type == "LineString" and not part.is_empty]

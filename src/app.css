@@ -35,6 +35,32 @@
   cursor: crosshair;
 }
 
+/* At the end one finger scrolls the page; two zoom the map. */
+.peak-map-result svg {
+  touch-action: pan-y;
+}
+
+/* A town: its name, edged in the page's colour so it reads over the relief. */
+.peak-town {
+  pointer-events: none;
+}
+
+.peak-town circle {
+  fill: var(--mantine-color-text);
+  stroke: var(--mantine-color-body);
+  stroke-width: 1px;
+}
+
+.peak-town text {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  fill: var(--mantine-color-text);
+  stroke: var(--mantine-color-body);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
 /* The focus ring is for the keyboard, not for taps. */
 .peak-map svg:focus:not(:focus-visible) {
   outline: none;

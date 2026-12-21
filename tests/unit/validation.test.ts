@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { distanceKm, winRadiusKm } from '../../src/lib/rules';
 import type { FrameData, LatLon, Surroundings } from '../../src/lib/types';
 import { SIZE } from '../../src/map/terrain';
+import type { Town } from '../../src/map/towns';
 import { country, DATA, index } from './data';
 
 const BUDGET = 150 * 1024;
@@ -81,6 +82,15 @@ describe.each(entries.map((e) => e.code))('%s', (code) => {
     ];
     expect(points.flat().every((value) => Math.abs(value) <= 1)).toBe(true);
     size += gzipSync(text).byteLength;
+    const towns = readFileSync(`${DATA}towns/${code}.json`, 'utf8');
+    const named = JSON.parse(towns) as Town[];
+    expect(named.length).toBeGreaterThan(0);
+    for (const [lat, lon, ...names] of named) {
+      expect(Math.abs(lat)).toBeLessThanOrEqual(90);
+      expect(Math.abs(lon)).toBeLessThanOrEqual(180);
+      expect(names.filter(Boolean)).toHaveLength(4);
+    }
+    size += gzipSync(towns).byteLength;
     expect(size + terrain).toBeLessThan(BUDGET);
   });
 

@@ -150,3 +150,15 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 - **Country names stay put.** A name keeps its place as the model turns; if it is
   covered it fades out, and only after 0.6 s of that does it fade in at the next
   place. Choosing a new place every frame made the names hop about.
+
+- **The result map zooms and names towns; the playing map does not name any.**
+  Names on the playing map would say where in the country a tap is, which is
+  the clue the game withholds. At the end the map zooms by wheel (no key
+  needed: the page has wide margins to scroll by), buttons, and two fingers,
+  and pans by mouse. One finger still scrolls the page. The 3D model's wheel
+  works the same way.
+- Towns are the 80 biggest cities and towns of the country (Overture's, so
+  OpenStreetMap's), in `data/towns`. Five are named at first, more as you zoom
+  (the nth comes at a zoom of (n / 5) to the power 0.625), none over another
+  name or the summit. Closer in, the places around the summit that the 3D model
+  has appear too.

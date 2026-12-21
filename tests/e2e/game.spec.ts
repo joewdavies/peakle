@@ -282,6 +282,77 @@ test('the model zooms with its buttons', async ({ page }) => {
   expect(await spread(page)).toBeCloseTo(before, 0);
 });
 
+test('the wheel zooms the model, without a key', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'needs a mouse');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await expect(model(page)).toBeVisible();
+  const before = await spread(page);
+  const box = (await model(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(() => spread(page)).toBeGreaterThan(before * 1.3);
+});
+
+test('at the end the map names towns and zooms with its buttons', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await page.getByText('Map', { exact: true }).click();
+  const towns = page.locator('.peak-town');
+  await expect(towns.first()).toBeVisible();
+  expect(await towns.count()).toBeLessThanOrEqual(5);
+  const land = page.locator('.peak-land').first();
+  const width = (await land.boundingBox())!.width;
+
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect
+    .poll(async () => (await land.boundingBox())!.width)
+    .toBeGreaterThan(width * 1.3);
+  // The result stays: no pin is placed, and no guess added.
+  await expect(markers(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Reset view' }).click();
+  await expect
+    .poll(async () => (await land.boundingBox())!.width)
+    .toBeCloseTo(width, 0);
+});
+
+test('at the end the map zooms with the wheel, pans, and names places', async ({
+  page,
+  hasTouch,
+}) => {
+  test.skip(hasTouch, 'needs a mouse');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  await page.getByText('Map', { exact: true }).click();
+  const land = page.locator('.peak-land').first();
+  await expect(land).toBeVisible();
+
+  // Zoomed in on the summit, the places around it are named too.
+  const spike = (await page.getByTestId('spike').boundingBox())!;
+  await page.mouse.move(spike.x + spike.width / 2, spike.y + spike.height);
+  await page.mouse.wheel(0, -400);
+  await page.mouse.wheel(0, -400);
+  await expect(
+    page.locator('.peak-town').filter({ hasText: 'Zermatt' }),
+  ).toBeVisible();
+
+  const box = (await page.getByTestId('map').boundingBox())!;
+  const at = (await land.boundingBox())!.x;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await land.boundingBox())!.x)
+    .toBeGreaterThan(at + 30);
+  await expect(markers(page)).toHaveCount(1);
+});
+
 test('the model names the country on each side of the border', async ({
   page,
 }) => {

@@ -185,6 +185,15 @@ export function PeakModel({ data, hidden, onFail }: Props) {
     const keep = (event: TouchEvent) => {
       if (event.touches.length > 1) event.preventDefault();
     };
+    // The wheel zooms; the page has wide margins to scroll by, so no key is needed.
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const lines = event.deltaMode === 1 ? 33 : 1;
+      const next = view.current.zoom * Math.exp((-event.deltaY * lines) / 400);
+      view.current.zoom = Math.min(MAX_ZOOM, Math.max(1, next));
+      draw.current?.(view.current);
+    };
+    element.addEventListener('wheel', wheel, { passive: false });
     element.addEventListener('touchstart', keep, { passive: false });
     element.addEventListener('touchmove', keep, { passive: false });
     const fit = () => {
@@ -237,6 +246,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
     return () => {
       gone = true;
       element.removeEventListener('webglcontextlost', fail);
+      element.removeEventListener('wheel', wheel);
       element.removeEventListener('touchstart', keep);
       element.removeEventListener('touchmove', keep);
       resize.disconnect();
