@@ -53,7 +53,7 @@ const stays = new WeakMap<
 /**
  * Moves each label to its place. The summit's is first and always shows. A
  * country's name stays at its place, the way a map keeps a name where it is
- * set: if something covers the place it fades out, and only if that lasts does
+ * set: if the mountain or another label covers the place it fades out, and only if that lasts does
  * it fade in at the next place. A name comes only once clear for a while and
  * goes only once covered for a moment, so a near miss does not make it flicker. Any other label shows if it is in view and
  * clear. Fading, not jumping, is how a label comes and goes.
@@ -77,6 +77,7 @@ function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
       const top = spot.y * clientHeight - height;
       const box = [left, top, left + width, top + height] as const;
       const clear =
+        !spot.hidden &&
         left >= 0 &&
         top >= 0 &&
         box[2] <= clientWidth &&
@@ -108,7 +109,6 @@ function moveLabels(box: HTMLElement, spots: Spot[], moving: boolean) {
       placed = fits(choices[stay.at]!);
     } else {
       placed = fits(choices[0]!);
-      if (i > 0 && choices[0]!.hidden) placed.clear = false;
     }
     const want = i === 0 || placed.clear;
     const state = showing.get(label) ?? { on: false, since: null };
