@@ -69,10 +69,10 @@ What the brief did not settle, and what was chosen.
 
 ## Borders and disputed summits
 
-Statle and the kit's world map use GISCO; Trainle uses Natural Earth's default
-view, which puts Crimea outside Ukraine. Peakle uses Natural Earth's **German
-point of view** (`ne_10m_admin_0_countries_deu`), proposed for the family in
-[kit issue #8](https://github.com/joewdavies/minigame-kit/issues/8). There is no
+Peakle uses Natural Earth's **German point of view**
+(`ne_10m_admin_0_countries_deu`), like every game in the family and the kit's
+world map since 10 December 2026
+([kit issue #8](https://github.com/joewdavies/minigame-kit/issues/8)). There is no
 "European" file, and this one is close to the usual EU positions: Crimea in
 Ukraine, Cyprus whole, Western Sahara apart from Morocco, K2 inside Pakistan.
 GISCO was not chosen: it has no Kosovo or Taiwan, puts K2 in an area belonging to
