@@ -144,7 +144,8 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
   finger moves it and a tap places the pin; at the end one finger scrolls the
   page and two move the map. A double tap zooms, and leaves the pin alone.
 - **The land and lakes around a country** (`data/around`, from
-  `pipeline/around.py`) load after the map, which is complete without them.
+  `pipeline/around.py`) load after the map, which is complete without them. Lakes inside the country
+  come with the rivers clue, as they would give away lowland before it.
 - Clues fade in and the spike rises; both stop with reduced motion.
 - Zoom buttons keep their own column, so they never cover the country. The mouse
   wheel zooms over the map.

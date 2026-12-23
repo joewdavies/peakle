@@ -106,10 +106,12 @@ export function draw(
 
     context.save();
     context.clip(shape.outline);
-    if (shape.around) {
-      // The country now covers its own lakes: fill them again.
+    if (shape.around && rivers > 0) {
+      // The country now covers its own lakes: they are part of the rivers clue.
+      context.globalAlpha = rivers;
       context.fillStyle = colours.sea;
       context.fill(shape.around.lakes, 'evenodd');
+      context.globalAlpha = 1;
     }
     const shade = shades[i];
     if (shade && relief > 0) {

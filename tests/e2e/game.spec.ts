@@ -122,11 +122,73 @@ test('a double tap zooms, and leaves the pin where it was', async ({
     .toBeCloseTo(width * 2, 0);
   await expect(pin(page)).toHaveCount(0);
   await expect(markers(page)).toHaveCount(0);
+
+  // A pin already there stays on its place, also after a double tap elsewhere.
+  await page.getByRole('button', { name: 'Reset view' }).click();
+  await map(page).click({ position: at });
+  await expect(pin(page)).toBeVisible();
+  const inLand = async () => {
+    const [p, l] = [
+      (await pin(page).boundingBox())!,
+      (await land.boundingBox())!,
+    ];
+    return (p.x + p.width / 2 - l.x) / l.width;
+  };
+  const before = await inLand();
+  await page.waitForTimeout(400);
+  await map(page).dblclick({
+    position: await pixelOf(page, 'CH', MISSES[2]!),
+  });
+  await expect
+    .poll(async () => (await land.boundingBox())!.width)
+    .toBeCloseTo(width * 2, 0);
+  expect(await inLand()).toBeCloseTo(before, 1);
+  await expect(markers(page)).toHaveCount(0);
 });
 
+/** Whether the map has the colour of the rivers inside the country. */
+const riversDrawn = (page: import('@playwright/test').Page) =>
+  map(page).evaluate((element: HTMLCanvasElement) => {
+    const probe = document.createElement('canvas').getContext('2d')!;
+    probe.fillStyle =
+      getComputedStyle(element).getPropertyValue('--mgk-map-water');
+    probe.fillRect(0, 0, 1, 1);
+    const water = probe.getImageData(0, 0, 1, 1).data;
+    const { data } = element
+      .getContext('2d')!
+      .getImageData(0, 0, element.width, element.height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if ([0, 1, 2].every((c) => Math.abs(water[c]! - data[i + c]!) <= 3))
+        count++;
+    return count;
+  });
+
+/** Whether the Swiss half of Lake Geneva has the colour of water. */
+const lakeDrawn = async (page: import('@playwright/test').Page) => {
+  const at = await pixelOf(page, 'CH', { lat: 46.48, lon: 6.7 });
+  return map(page).evaluate((element: HTMLCanvasElement, { x, y }) => {
+    const probe = document.createElement('canvas').getContext('2d')!;
+    probe.fillStyle =
+      getComputedStyle(element).getPropertyValue('--mgk-map-sea');
+    probe.fillRect(0, 0, 1, 1);
+    const sea = probe.getImageData(0, 0, 1, 1).data;
+    const scale = element.width / element.clientWidth;
+    const { data } = element
+      .getContext('2d')!
+      .getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1);
+    return [0, 1, 2].every((c) => Math.abs(sea[c]! - data[c]!) <= 3);
+  }, at);
+};
+
 test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/data/relief/')) asked.push(request.url());
+  });
   await open(page, 'CH');
   const clues = page.locator('.peak-map');
+  const land = page.getByTestId('land').first();
   // The announcement repeats the words, so look for the clue's own row.
   const range = page.locator('.stat-clue-box', { hasText: 'Mountain range:' });
   const expected = ['', 'rivers', 'rivers', 'rivers relief', 'rivers relief'];
@@ -134,6 +196,18 @@ test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
   await expect(clues).toHaveAttribute('data-clues', '');
   for (const [i, shown] of expected.entries()) {
     await expect(range).toHaveCount(0);
+    // Nothing is drawn, or even asked for, before its turn.
+    if (i < 2) {
+      expect(await riversDrawn(page)).toBe(0);
+      expect(await lakeDrawn(page)).toBe(false);
+    } else {
+      await expect.poll(() => riversDrawn(page)).toBeGreaterThan(100);
+      if (i < 4) await expect.poll(() => lakeDrawn(page)).toBe(true);
+    }
+    if (i < 4) {
+      expect(asked).toEqual([]);
+      await expect(land).not.toHaveAttribute('data-relief');
+    }
     await tapAt(page, 'CH', MISSES[i]!);
     await expect(clues).toHaveAttribute('data-clues', shown);
   }
