@@ -1,22 +1,21 @@
-import { ActionIcon } from '@mantine/core';
+import { useMantineColorScheme } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import {
-  IconMaximize,
-  IconMinimize,
-  IconMinus,
-  IconPlus,
-  IconRefresh,
-} from '@tabler/icons-react';
 import {
   announce,
   Crosshair,
+  GameMap,
+  toDrawing,
   useLanguage,
   useMapCrosshair,
+  type MapPainter,
+  type MapView,
 } from '@joewdavies/minigame-kit';
-import { geoPath } from 'd3-geo';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { distanceKm, winRadiusKm, type Clues } from '../lib/rules';
 import type { CountryData, LatLon, Surroundings } from '../lib/types';
+import { loadAround, type Around } from './around';
+import { draw, readColours, shapesOf } from './draw';
 import {
   arrange,
   BUTTON_GUTTER,
@@ -27,14 +26,14 @@ import {
   TAP_SLACK,
 } from './layout';
 import { appearsAt, townName, visibleTowns, type Town } from './towns';
-import { clampView, HOME, toDrawing, zoomAt, type View } from './view';
+import { clampView, homeFor, ZOOM } from './view';
 
 /** Half the 3D model's square, and the length of a degree of latitude. */
 const HALF_KM = 10;
 const KM_A_DEGREE = 111.19;
 
-/** A press that moves further than this is a drag, not a tap. */
-const DRAG_PX = 8;
+/** A clue fades in, as the kit's pulse does around it. */
+const FADE_MS = 1200;
 
 export type Tap = LatLon & { correct: boolean };
 
@@ -48,7 +47,8 @@ type Props = {
   clues: Clues;
   /** Game over: show the summit, and stop taking taps. */
   result?: boolean;
-  onTap?: (place: LatLon) => void;
+  /** Null takes the pin away again. */
+  onTap?: (place: LatLon | null) => void;
 };
 
 export function PeakMap({
@@ -61,16 +61,18 @@ export function PeakMap({
   onTap,
 }: Props) {
   const { t, language } = useLanguage();
-  const id = useId().replace(/:/g, '');
+  const { colorScheme } = useMantineColorScheme();
   const box = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const [view, setView] = useState<View>(HOME);
-  // Not the browser's own full screen, which iPhones only allow for video.
-  const [full, setFull] = useState(false);
   const playing = !result && !!onTap;
-  // Playing, the map is the board; at the end it can still be explored.
-  const zoomable = playing || !!result;
+  const home = useMemo(
+    () => homeFor(data.frames.length > 1, !!result, width, height),
+    [data, result, width, height],
+  );
+  /** The view last drawn; the pins and names follow it. */
+  const [view, setView] = useState<MapView>(home);
+  const [around, setAround] = useState<{ code: string; at: Around[] }>();
+  const [shades, setShades] = useState<HTMLImageElement[]>([]);
   const [names, setNames] = useState<{
     towns: Town[];
     around: Surroundings['places'];
@@ -96,14 +98,34 @@ export function PeakMap({
   }, [result, data.code]);
 
   useEffect(() => {
-    const element = box.current!;
-    const observer = new ResizeObserver(() => {
-      setSize({ width: element.clientWidth, height: element.clientHeight });
-      setView(HOME);
+    let gone = false;
+    loadAround(data.code).then(
+      (at) => !gone && setAround({ code: data.code, at }),
+      () => {}, // Offline: the map is complete without it.
+    );
+    return () => {
+      gone = true;
+    };
+  }, [data.code]);
+
+  const withRelief = clues.relief || !!result;
+  useEffect(() => {
+    if (!withRelief) return;
+    let gone = false;
+    const load = data.frames.map(async (frame) => {
+      const image = new Image();
+      image.src = `${import.meta.env.BASE_URL}data/${frame.relief}`;
+      await image.decode();
+      return image;
     });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+    Promise.all(load).then(
+      (images) => !gone && setShades(images),
+      () => {}, // The hillshade is a clue, not the board.
+    );
+    return () => {
+      gone = true;
+    };
+  }, [withRelief, data]);
 
   const layout = useMemo(
     () =>
@@ -113,18 +135,41 @@ export function PeakMap({
     [data, width, height, result],
   );
   const shapes = useMemo(
-    () =>
-      layout.map((placed) => {
-        const path = geoPath(placed.projection);
-        return {
-          placed,
-          outline: path(placed.frame.outline) ?? '',
-          rivers: path(placed.frame.rivers) ?? '',
-          image: imageBox(placed),
-        };
-      }),
-    [layout],
+    () => shapesOf(layout, around?.code === data.code ? around.at : null),
+    [layout, around, data.code],
   );
+
+  // When each clue came; those there from the start do not fade in.
+  const came = useRef<{ rivers?: number; relief?: number } | null>(null);
+  const withRivers = clues.rivers || !!result;
+  const paint = useCallback<MapPainter>(
+    (context, frame) => {
+      const colours = readColours(box.current!);
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = came.current ? frame.now : -Infinity;
+      came.current ??= {};
+      const at = came.current;
+      if (withRivers) at.rivers ??= start;
+      if (withRelief && shades.length) at.relief ??= start;
+      const shown = (since?: number) =>
+        since === undefined
+          ? 0
+          : still
+            ? 1
+            : Math.min(1, (frame.now - since) / FADE_MS);
+      const [rivers, relief] = [shown(at.rivers), shown(at.relief)];
+      draw(context, shapes, frame, { colours, rivers, relief, shades });
+      return (
+        (withRivers && rivers < 1) || (at.relief !== undefined && relief < 1)
+      );
+    },
+    // The colours are read anew when the scheme changes.
+    [shapes, shades, withRivers, withRelief, colorScheme],
+  );
+  // Before this frame is shown, so that the pins never trail the map.
+  const follow = useCallback<MapPainter>((_, { view: now }) => {
+    queueMicrotask(() => flushSync(() => setView(now)));
+  }, []);
 
   /** A screen point of the map, placed if it is somewhere to guess. */
   const choose = (screen: [number, number]) => {
@@ -180,149 +225,19 @@ export function PeakMap({
     onPlace: (x, y) => choose([x, y]),
   });
 
-  const position = (event: { clientX: number; clientY: number }) => {
-    const rect = svg.current!.getBoundingClientRect();
-    return [event.clientX - rect.left, event.clientY - rect.top] as [
-      number,
-      number,
-    ];
-  };
-  const move = (next: View) => setView(clampView(next, width, height));
-  const zoom = (factor: number) =>
-    move(zoomAt(view, factor, width / 2, height / 2));
-
-  // One finger taps or pans; two pinch.
-  const pointers = useRef(new Map<number, [number, number]>());
-  const gesture = useRef({ start: [0, 0] as [number, number], tap: false });
-
-  const onPointerDown = (event: React.PointerEvent) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    // At the end, one finger scrolls the page; two zoom the map.
-    if (
-      !playing &&
-      event.pointerType === 'touch' &&
-      pointers.current.size === 0
-    ) {
-      pointers.current.set(event.pointerId, position(event));
-      return;
-    }
-    svg.current!.setPointerCapture(event.pointerId);
-    const at = position(event);
-    gesture.current =
-      pointers.current.size === 0
-        ? { start: at, tap: true }
-        : { ...gesture.current, tap: false };
-    pointers.current.set(event.pointerId, at);
-    crosshair.hide();
-  };
-
-  const onPointerMove = (event: React.PointerEvent) => {
-    const previous = pointers.current.get(event.pointerId);
-    if (!previous) return;
-    const next = position(event);
-    pointers.current.set(event.pointerId, next);
-    const other = [...pointers.current].find(([p]) => p !== event.pointerId);
-    if (other) {
-      const [, fixed] = other;
-      const before = Math.hypot(previous[0] - fixed[0], previous[1] - fixed[1]);
-      const after = Math.hypot(next[0] - fixed[0], next[1] - fixed[1]);
-      setView((current) => {
-        const zoomed = zoomAt(
-          current,
-          before > 0 ? after / before : 1,
-          (next[0] + fixed[0]) / 2,
-          (next[1] + fixed[1]) / 2,
-        );
-        return clampView(
-          {
-            k: zoomed.k,
-            x: zoomed.x + (next[0] - previous[0]) / 2,
-            y: zoomed.y + (next[1] - previous[1]) / 2,
-          },
-          width,
-          height,
-        );
-      });
-      return;
-    }
-    if (!playing && !full && event.pointerType === 'touch') return;
-    const { start } = gesture.current;
-    if (Math.hypot(next[0] - start[0], next[1] - start[1]) > DRAG_PX) {
-      gesture.current.tap = false;
-    }
-    if (!gesture.current.tap) {
-      setView((current) =>
-        clampView(
-          {
-            k: current.k,
-            x: current.x + next[0] - previous[0],
-            y: current.y + next[1] - previous[1],
-          },
-          width,
-          height,
-        ),
-      );
-    }
-  };
-
-  const onPointerUp = (event: React.PointerEvent) => {
-    if (!pointers.current.delete(event.pointerId)) return;
-    if (playing && event.type === 'pointerup' && gesture.current.tap) {
-      gesture.current.tap = false;
-      choose(position(event));
-    }
-  };
-
-  useEffect(() => {
-    const element = svg.current;
-    if (!element || !zoomable) return;
-    // Two fingers belong to the map, whatever else the page would do with them.
-    const keep = (event: TouchEvent) => {
-      if ((full || event.touches.length > 1) && event.cancelable)
-        event.preventDefault();
-    };
-    element.addEventListener('touchstart', keep, { passive: false });
-    element.addEventListener('touchmove', keep, { passive: false });
-    // Not passive, so the page does not scroll while zooming.
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const [x, y] = position(event);
-      setView((current) =>
-        clampView(
-          zoomAt(current, Math.exp(-event.deltaY / 400), x, y),
-          width,
-          height,
-        ),
-      );
-    };
-    element.addEventListener('wheel', onWheel, { passive: false });
+  /** Placed at once; a double tap zooms, and puts the pin back where it was. */
+  const tap = ({ x, y }: { x: number; y: number }) => {
+    const before = pin ?? null;
+    choose([x, y]);
     return () => {
-      element.removeEventListener('wheel', onWheel);
-      element.removeEventListener('touchstart', keep);
-      element.removeEventListener('touchmove', keep);
+      notifications.hide('outside');
+      onTap?.(before);
     };
-  }, [zoomable, width, height, full]);
-
-  useEffect(() => {
-    if (!full) return;
-    const root = document.documentElement;
-    const { overflow } = root.style;
-    root.style.overflow = 'hidden';
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFull(false);
-    };
-    window.addEventListener('keydown', onEscape);
-    return () => {
-      root.style.overflow = overflow;
-      window.removeEventListener('keydown', onEscape);
-    };
-  }, [full]);
+  };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === '+' || event.key === '=') zoom(1.6);
-    else if (event.key === '-') zoom(1 / 1.6);
-    else if (event.key === '0') setView(HOME);
-    else crosshair.onKeyDown(event);
+    crosshair.onKeyDown(event);
+    return event.defaultPrevented;
   };
 
   // A new layer of clue draws the eye, as the kit's clues do.
@@ -334,6 +249,7 @@ export function PeakMap({
 
   const summit = layout.length ? project(layout, data.summit) : null;
   const holder = layout[layout.length - 1];
+  const main = layout[0];
   const unscale = `scale(${1 / view.k})`;
 
   // Names of the biggest towns, more of them the closer the map is zoomed.
@@ -370,7 +286,10 @@ export function PeakMap({
         at[0] <= area.x + area.width &&
         at[1] >= area.y &&
         at[1] <= area.y + area.height;
-      return inside ? [{ at, name: townName(town, language), from }] : [];
+      // Counted from where the map starts.
+      return inside
+        ? [{ at, name: townName(town, language), from: from * home.k }]
+        : [];
     });
     const avoid = [...taps, ...(summit ? [data.summit] : [])].flatMap(
       (spot): [number, number][] => {
@@ -394,182 +313,138 @@ export function PeakMap({
     taps,
     data,
     summit,
+    home,
   ]);
 
   const label = result
     ? `${t('Map showing the highest point and your guesses:')} ${country}`
     : `${t('Map of')} ${country}. ${t('Use the arrow keys to move the crosshair and Enter to place the pin.')}`;
 
-  const button = (name: string, icon: React.ReactNode, run: () => void) => (
-    <ActionIcon size="lg" variant="default" aria-label={t(name)} onClick={run}>
-      {icon}
-    </ActionIcon>
-  );
-
   return (
     <div
-      className={`${result ? 'peak-map peak-map-result' : 'peak-map'}${full ? ' peak-map-full' : ''}`}
-      {...(full && {
-        role: 'dialog',
-        'aria-modal': true,
-        'aria-label': t('Full screen map'),
-      })}
       ref={box}
-      data-testid="map"
+      className={result ? 'peak-map peak-map-result' : 'peak-map'}
       data-clues={shown}
     >
       {fresh && <div key={shown} className="peak-pulse new-clue" />}
-      <svg
-        ref={svg}
-        width={width}
-        height={height}
+      <GameMap
+        paint={paint}
+        over={follow}
+        onSize={setSize}
+        home={home}
+        subject={data.code}
+        projection={main?.projection}
+        zoom={ZOOM}
+        clamp={clampView}
+        oneFinger={playing ? 'map' : 'page'}
+        onTap={playing ? tap : undefined}
+        onPress={crosshair.hide}
+        onKeyDown={playing ? onKeyDown : undefined}
+        onBlur={crosshair.hide}
         role={playing ? 'application' : 'img'}
-        aria-label={label}
-        tabIndex={playing ? 0 : undefined}
-        {...(playing && { onKeyDown, onBlur: crosshair.hide })}
-        {...(zoomable && {
-          onPointerDown,
-          onPointerMove,
-          onPointerUp,
-          onPointerCancel: onPointerUp,
-        })}
+        label={label}
+        data-testid="map"
       >
-        <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
-          {shapes.map(({ placed, outline, rivers, image }) => {
-            const { frame, box: area } = placed;
-            const clip = `${id}-${frame.id}`;
-            return (
-              <g key={frame.id} data-frame={frame.id}>
-                {frame.name && (
-                  <>
-                    <rect
-                      className="peak-inset"
-                      x={area.x + 2}
-                      y={area.y + 2}
-                      width={area.width - 4}
-                      height={area.height - 4}
-                      rx={4}
-                    />
-                    <text
-                      className="peak-inset-name"
-                      x={area.x + area.width / 2}
-                      y={area.y + 16}
-                    >
-                      {frame.name[language]}
-                    </text>
-                  </>
-                )}
-                <clipPath id={clip}>
-                  <path d={outline} />
-                </clipPath>
-                <path className="peak-land" d={outline} />
-                {(clues.relief || result) && (
-                  <image
-                    className="peak-relief"
-                    href={`${import.meta.env.BASE_URL}data/${frame.relief}`}
-                    {...image}
-                    preserveAspectRatio="none"
-                    clipPath={`url(#${clip})`}
-                  />
-                )}
-                <path className="peak-coast" d={outline} />
-                {(clues.rivers || result) && (
-                  <path
-                    className="peak-rivers"
-                    d={rivers}
-                    clipPath={`url(#${clip})`}
-                  />
+        <svg
+          className="peak-over"
+          width={width}
+          height={height}
+          aria-hidden="true"
+        >
+          <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
+            {layout.map((placed) => (
+              <g key={placed.frame.id}>
+                {/* Not seen: where the country is, for the tests. */}
+                <rect
+                  fill="none"
+                  {...imageBox(placed)}
+                  data-testid="land"
+                  data-around={around ? true : undefined}
+                />
+                {placed.frame.name && (
+                  <text
+                    className="peak-inset-name"
+                    x={placed.box.x + placed.box.width / 2}
+                    y={placed.box.y + 16}
+                  >
+                    {placed.frame.name[language]}
+                  </text>
                 )}
               </g>
-            );
-          })}
+            ))}
 
-          {result && summit && holder && (
-            <circle
-              className="peak-radius"
-              cx={summit[0]}
-              cy={summit[1]}
-              r={winRadiusKm(holder.frame) * holder.scale}
-            />
-          )}
-
-          {named.map(({ x, y, name, flip }) => (
-            <g
-              key={name}
-              className="peak-town"
-              transform={`translate(${x},${y}) ${unscale}`}
-            >
-              <circle r={2.5} />
-              <text
-                x={flip ? -6 : 6}
-                dy="0.35em"
-                textAnchor={flip ? 'end' : 'start'}
-              >
-                {name}
-              </text>
-            </g>
-          ))}
-
-          {layout.length > 0 &&
-            taps.map((tap, i) => {
-              const [x, y] = project(layout, tap);
-              return (
-                <g
-                  key={i}
-                  className={
-                    tap.correct ? 'peak-marker correct' : 'peak-marker'
-                  }
-                  transform={`translate(${x},${y}) ${unscale}`}
-                  data-testid="marker"
-                >
-                  <circle r={9} />
-                  <text dy="0.35em">{i + 1}</text>
-                </g>
-              );
-            })}
-
-          {playing && pin && layout.length > 0 && (
-            <g
-              className="peak-pin"
-              transform={`translate(${project(layout, pin).join(',')}) ${unscale}`}
-              data-testid="pin"
-            >
-              <path d="M0,0C-3,-7 -9,-10 -9,-17a9,9 0 1 1 18,0C9,-10 3,-7 0,0Z" />
-              <circle cy={-17} r={3} />
-            </g>
-          )}
-
-          {result && summit && (
-            <g
-              transform={`translate(${summit[0]},${summit[1]}) ${unscale}`}
-              data-testid="spike"
-            >
-              <g className="peak-spike">
-                <path className="peak-spike-lit" d="M-10,0L0,-46L0,5Z" />
-                <path className="peak-spike-shade" d="M0,-46L10,0L0,5Z" />
-              </g>
-            </g>
-          )}
-        </g>
-        {playing && crosshair.position && <Crosshair {...crosshair.position} />}
-      </svg>
-      {zoomable && (
-        <ActionIcon.Group orientation="vertical" className="peak-buttons">
-          {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
-          {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}
-          {full
-            ? button('Exit full screen', <IconMinimize stroke={1.5} />, () =>
-                setFull(false),
-              )
-            : button('Full screen', <IconMaximize stroke={1.5} />, () =>
-                setFull(true),
-              )}
-          {view.k > 1 &&
-            button('Reset view', <IconRefresh stroke={1.5} />, () =>
-              setView(HOME),
+            {result && summit && holder && (
+              <circle
+                className="peak-radius"
+                cx={summit[0]}
+                cy={summit[1]}
+                r={winRadiusKm(holder.frame) * holder.scale}
+              />
             )}
-        </ActionIcon.Group>
-      )}
+
+            {named.map(({ x, y, name, flip }) => (
+              <g
+                key={name}
+                className="peak-town"
+                transform={`translate(${x},${y}) ${unscale}`}
+              >
+                <circle r={2.5} />
+                <text
+                  x={flip ? -6 : 6}
+                  dy="0.35em"
+                  textAnchor={flip ? 'end' : 'start'}
+                >
+                  {name}
+                </text>
+              </g>
+            ))}
+
+            {layout.length > 0 &&
+              taps.map((tap, i) => {
+                const [x, y] = project(layout, tap);
+                return (
+                  <g
+                    key={i}
+                    className={
+                      tap.correct ? 'peak-marker correct' : 'peak-marker'
+                    }
+                    transform={`translate(${x},${y}) ${unscale}`}
+                    data-testid="marker"
+                  >
+                    <circle r={9} />
+                    <text dy="0.35em">{i + 1}</text>
+                  </g>
+                );
+              })}
+
+            {playing && pin && layout.length > 0 && (
+              <g
+                className="peak-pin"
+                transform={`translate(${project(layout, pin).join(',')}) ${unscale}`}
+                data-testid="pin"
+              >
+                <path d="M0,0C-3,-7 -9,-10 -9,-17a9,9 0 1 1 18,0C9,-10 3,-7 0,0Z" />
+                <circle cy={-17} r={3} />
+              </g>
+            )}
+
+            {result && summit && (
+              <g
+                transform={`translate(${summit[0]},${summit[1]}) ${unscale}`}
+                data-testid="spike"
+              >
+                <g className="peak-spike">
+                  <path className="peak-spike-lit" d="M-10,0L0,-46L0,5Z" />
+                  <path className="peak-spike-shade" d="M0,-46L10,0L0,5Z" />
+                </g>
+              </g>
+            )}
+          </g>
+          {playing && crosshair.position && (
+            <Crosshair {...crosshair.position} />
+          )}
+        </svg>
+      </GameMap>
     </div>
   );
 }

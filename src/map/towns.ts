@@ -1,5 +1,5 @@
 import type { Names } from '../lib/types';
-import type { View } from './view';
+import type { MapView } from '@joewdavies/minigame-kit';
 
 /** latitude, longitude, then the name in English, Spanish, French, German. */
 export type Town = [number, number, string, string, string, string];
@@ -26,7 +26,7 @@ export const appearsAt = (n: number) => Math.max(1, ((n + 1) / 5) ** (1 / 1.6));
  */
 export function visibleTowns(
   towns: { at: [number, number]; name: string; from: number }[],
-  view: View,
+  view: MapView,
   width: number,
   height: number,
   avoid: [number, number][],

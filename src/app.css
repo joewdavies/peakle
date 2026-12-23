@@ -7,51 +7,30 @@
 .peak-map {
   position: relative;
   width: 100%;
+}
+
+.peak-map .mgk-map-box {
   height: clamp(170px, calc(100svh - 467px), 460px);
-  --peak-land: var(--mantine-color-gray-2);
-  --peak-coast: var(--mantine-color-gray-7);
-  --peak-river: var(--mantine-color-blue-7);
+  min-height: 0;
 }
 
 /* The reveal sits below the result card, with more room. */
-.peak-map-result {
+.peak-map-result .mgk-map-box {
   height: clamp(240px, calc(100svh - 360px), 460px);
 }
 
-:root[data-mantine-color-scheme='dark'] .peak-map {
-  --peak-land: var(--mantine-color-dark-4);
-  --peak-coast: var(--mantine-color-dark-0);
-  --peak-river: var(--mantine-color-blue-3);
+/* The shared map's full screen needs its own height. */
+.peak-map .mgk-map-full .mgk-map-box {
+  height: 100%;
 }
 
-.peak-map svg {
-  display: block;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.peak-map svg[role='application'] {
-  touch-action: none;
-  cursor: crosshair;
-}
-
-/* Full screen: one finger pans, as there is no page to scroll. */
-.peak-map.peak-map-full {
-  position: fixed;
+/* The pins and names, over the canvas and moving with it. */
+.peak-over {
+  position: absolute;
   inset: 0;
-  z-index: var(--mantine-z-index-modal);
-  width: auto;
-  height: auto;
-  background: var(--mantine-color-body);
-}
-
-.peak-map-full svg {
-  touch-action: none;
-}
-
-/* At the end one finger scrolls the page; two zoom the map. */
-.peak-map-result svg {
-  touch-action: pan-y;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
 }
 
 /* A town: its name, edged in the page's colour so it reads over the relief. */
@@ -75,61 +54,11 @@
   paint-order: stroke;
 }
 
-/* The focus ring is for the keyboard, not for taps. */
-.peak-map svg:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.peak-map svg:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
-  outline-offset: 2px;
-}
-
 .peak-pulse {
   position: absolute;
   inset: 0;
   border-radius: var(--mantine-radius-sm);
   pointer-events: none;
-}
-
-.peak-land {
-  fill: var(--peak-land);
-}
-
-.peak-coast,
-.peak-rivers {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.peak-coast {
-  stroke: var(--peak-coast);
-  stroke-width: 1;
-}
-
-.peak-rivers {
-  stroke: var(--peak-river);
-  stroke-width: 1.4;
-}
-
-/* Mid grey in the picture is flat ground, which hard light leaves alone. */
-.peak-relief {
-  mix-blend-mode: hard-light;
-  opacity: 0.55;
-  animation: peak-fade var(--mgk-duration-pulse) ease both;
-}
-
-.peak-map-result .peak-relief {
-  opacity: 0.8;
-}
-
-.peak-inset {
-  fill: none;
-  stroke: var(--mantine-color-default-border);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 
 .peak-inset-name {
@@ -317,18 +246,6 @@
   background: var(--mantine-color-body);
 }
 
-.peak-buttons {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-@keyframes peak-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes peak-rise {
   from {
     transform: scaleY(0);
@@ -336,7 +253,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .peak-relief,
   .peak-spike {
     animation: none;
   }
