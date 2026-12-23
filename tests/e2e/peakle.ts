@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { CountryData, LatLon } from '../../src/lib/types';
 import { arrange, BUTTON_GUTTER, project } from '../../src/map/layout';
+import { homeFor } from '../../src/map/view';
 
 export const DAY = '2027-02-10T12:00:00+01:00';
 
@@ -38,8 +39,21 @@ export async function open(page: Page, code: string) {
     });
   });
   await page.goto('./');
-  await expect(map(page).locator('.peak-land').first()).toBeAttached();
+  await drawn(page);
 }
+
+/** The popup when a round ends, after the confetti. */
+export const endDialog = (page: Page) =>
+  page.getByRole('dialog', {
+    name: /^(You won!|Game over|Gewonnen!|Spiel beendet)$/,
+  });
+
+/** The map with all around it: `land` is where the country is. */
+export const drawn = (page: Page) =>
+  expect(page.getByTestId('land').first()).toHaveAttribute(
+    'data-around',
+    'true',
+  );
 
 export const map = (page: Page) =>
   page.getByRole('application', { name: /^(Map of|Karte von)/ });
@@ -53,13 +67,12 @@ export const markers = (page: Page) => page.getByTestId('marker');
 /** Where a place is on the playing map, in pixels from its corner. */
 export async function pixelOf(page: Page, code: string, place: LatLon) {
   const box = (await map(page).boundingBox())!;
-  const layout = arrange(
-    dataFor(code).frames,
-    Math.round(box.width) - BUTTON_GUTTER,
-    Math.round(box.height),
-  );
+  const [width, height] = [Math.round(box.width), Math.round(box.height)];
+  const { frames } = dataFor(code);
+  const layout = arrange(frames, width - BUTTON_GUTTER, height);
   const [x, y] = project(layout, place);
-  return { x, y };
+  const home = homeFor(frames.length > 1, false, width, height);
+  return { x: home.k * x + home.x, y: home.k * y + home.y };
 }
 
 export const pin = (page: Page) => page.getByTestId('pin');
@@ -78,6 +91,15 @@ export async function tapAt(page: Page, code: string, place: LatLon) {
   await expect(
     markers(page).nth(taps).or(page.getByTestId('model')),
   ).toBeAttached();
+}
+
+/** The guess that ends the round, and its popup closed. */
+export async function endAt(page: Page, code: string, place: LatLon) {
+  await tapAt(page, code, place);
+  await endDialog(page)
+    .getByRole('button', { name: /^(See result|Ergebnis ansehen)$/ })
+    .click();
+  await expect(endDialog(page)).toHaveCount(0);
 }
 
 /** Places in Switzerland far enough from the Dufourspitze to miss. */

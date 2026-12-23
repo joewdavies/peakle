@@ -8,7 +8,7 @@ import {
   project,
   type Box,
 } from '../../src/map/layout';
-import { clampView, HOME, toDrawing, zoomAt } from '../../src/map/view';
+import { clampView, homeFor } from '../../src/map/view';
 import { country } from './data';
 
 const [WIDTH, HEIGHT] = [274, 225];
@@ -84,18 +84,21 @@ describe('from the screen to the globe', () => {
   });
 });
 
-describe('zoom', () => {
-  it('keeps the point under the fingers still', () => {
-    const view = zoomAt(HOME, 2, 100, 50);
-    expect(toDrawing(view, [100, 50])).toEqual([100, 50]);
+describe('the view', () => {
+  it('starts with the country in the middle, and room for its neighbours', () => {
+    expect(homeFor(false, true, 400, 200)).toEqual({ k: 0.75, x: 50, y: 25 });
+    expect(homeFor(false, false, 400, 200).k).toBe(0.9);
+    // Two panels already fill the frame.
+    expect(homeFor(true, true, 400, 200)).toEqual({ k: 1, x: 0, y: 0 });
   });
 
-  it('never shows beyond the drawing', () => {
-    expect(clampView({ k: 0.5, x: 30, y: 30 }, 300, 200)).toEqual(HOME);
-    expect(clampView({ k: 2, x: -999, y: 5 }, 300, 200)).toEqual({
+  it('keeps the middle of the screen on the map', () => {
+    const home = homeFor(false, true, 300, 200);
+    expect(clampView(home, 300, 200)).toEqual(home);
+    expect(clampView({ k: 2, x: -999, y: 999 }, 300, 200)).toEqual({
       k: 2,
-      x: -300,
-      y: 0,
+      x: -450,
+      y: 100,
     });
   });
 });

@@ -47,6 +47,7 @@ export function Help() {
         />
       }
       about={<About />}
+      credits="by Joseph Davies"
     />
   );
 }

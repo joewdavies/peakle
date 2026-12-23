@@ -1,36 +1,32 @@
-// Zoom and pan: a point p of the drawing is seen at k * p + (x, y).
+// Where Peakle's map starts, and how far it zooms and pans.
+import type { MapView } from '@joewdavies/minigame-kit';
 
-export type View = { k: number; x: number; y: number };
+/** Out far enough to see the neighbours, in to the summit's own valley. */
+export const ZOOM = [0.6, 8] as const;
 
-export const HOME: View = { k: 1, x: 0, y: 0 };
-export const MAX_ZOOM = 8;
-
-const clamp = (value: number, low: number, high: number) =>
-  Math.min(high, Math.max(low, value));
-
-/** Never zoomed out past the whole drawing, nor panned off it. */
-export function clampView(view: View, width: number, height: number): View {
-  const k = clamp(view.k, 1, MAX_ZOOM);
-  return {
-    k,
-    x: clamp(view.x, width * (1 - k), 0),
-    y: clamp(view.y, height * (1 - k), 0),
-  };
+/**
+ * The country fills the board while playing, with a little of its neighbours;
+ * at the end the map steps back, as Trainle's does. With an inset the two
+ * panels already fill the frame.
+ */
+export function homeFor(
+  inset: boolean,
+  result: boolean,
+  width: number,
+  height: number,
+): MapView {
+  if (inset) return { k: 1, x: 0, y: 0 };
+  const k = result ? 0.75 : 0.9;
+  return { k, x: (width * (1 - k)) / 2, y: (height * (1 - k)) / 2 };
 }
 
-/** Zoom by `factor`, keeping the screen point (px, py) still. */
-export function zoomAt(
-  view: View,
-  factor: number,
-  px: number,
-  py: number,
-): View {
-  const k = clamp(view.k * factor, 1, MAX_ZOOM);
-  const by = k / view.k;
-  return { k, x: px - (px - view.x) * by, y: py - (py - view.y) * by };
+/** The middle of the screen stays on the country's part of the map. */
+export function clampView(
+  view: MapView,
+  width: number,
+  height: number,
+): MapView {
+  const clamp = (value: number, size: number) =>
+    Math.min(size / 2, Math.max(size / 2 - size * view.k, value));
+  return { k: view.k, x: clamp(view.x, width), y: clamp(view.y, height) };
 }
-
-export const toDrawing = (
-  view: View,
-  [x, y]: [number, number],
-): [number, number] => [(x - view.x) / view.k, (y - view.y) / view.k];

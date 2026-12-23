@@ -139,10 +139,16 @@ Every other correction is in `pipeline/overrides.yaml` with its reason.
 - Guesses are named `#1` to `#6`, matching the numbered markers. They are saved
   as `lat,lon` text through the kit's storage; history and statistics are the
   kit's.
-- The map's colours are Mantine's palette; its two animations (relief fading in,
-  the spike rising) use the kit's pulse duration and stop with reduced motion.
-- Zoom buttons keep their own column, so they never cover land. The mouse wheel
-  zooms over the map.
+- **The map is the kit's `GameMap`, as in Trainle:** the same colours, sea,
+  neighbours, shadow, buttons, full screen and gestures. While playing one
+  finger moves it and a tap places the pin; at the end one finger scrolls the
+  page and two move the map. A double tap zooms, and leaves the pin alone.
+- **The land and lakes around a country** (`data/around`, from
+  `pipeline/around.py`) load after the map, which is complete without them. Lakes inside the country
+  come with the rivers clue, as they would give away lowland before it.
+- Clues fade in and the spike rises; both stop with reduced motion.
+- Zoom buttons keep their own column, so they never cover the country. The mouse
+  wheel zooms over the map.
 - Equal-area azimuthal projection for every country; one kind is enough at
   country scale.
 - No service worker.
