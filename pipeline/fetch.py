@@ -26,6 +26,7 @@ NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geoj
 NE_FILES = [
     # The German point of view, the family's European view (see DECISIONS.md).
     "ne_10m_admin_0_countries_deu",
+    "ne_10m_lakes",
     "ne_10m_rivers_lake_centerlines",
     "ne_10m_rivers_europe",
     "ne_10m_rivers_north_america",

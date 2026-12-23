@@ -308,7 +308,7 @@ export function PeakModel({ data, hidden, onFail }: Props) {
 
   return (
     <div
-      className="peak-map peak-map-result"
+      className="peak-map peak-map-model"
       data-testid="model"
       data-ready={ready}
       hidden={hidden}

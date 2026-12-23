@@ -101,27 +101,6 @@ const rows: Row[] = [
     'hors du pays',
     'außerhalb des Landes',
   ],
-  ['Full screen', 'Pantalla completa', 'Plein écran', 'Vollbild'],
-  [
-    'Exit full screen',
-    'Salir de pantalla completa',
-    'Quitter le plein écran',
-    'Vollbild beenden',
-  ],
-  [
-    'Full screen map',
-    'Mapa a pantalla completa',
-    'Carte en plein écran',
-    'Karte im Vollbild',
-  ],
-  ['Zoom in', 'Acercar', 'Zoom avant', 'Vergrößern'],
-  ['Zoom out', 'Alejar', 'Zoom arrière', 'Verkleinern'],
-  [
-    'Reset view',
-    'Restablecer vista',
-    'Réinitialiser la vue',
-    'Ansicht zurücksetzen',
-  ],
   [
     'New clue: the main rivers are on the map.',
     'Nueva pista: los ríos principales están en el mapa.',

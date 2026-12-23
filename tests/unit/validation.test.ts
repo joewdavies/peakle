@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { distanceKm, winRadiusKm } from '../../src/lib/rules';
 import type { FrameData, LatLon, Surroundings } from '../../src/lib/types';
+import type { Around } from '../../src/map/around';
 import { SIZE } from '../../src/map/terrain';
 import type { Town } from '../../src/map/towns';
 import { country, DATA, index } from './data';
@@ -91,6 +92,19 @@ describe.each(entries.map((e) => e.code))('%s', (code) => {
       expect(names.filter(Boolean)).toHaveLength(4);
     }
     size += gzipSync(towns).byteLength;
+    const near = readFileSync(`${DATA}around/${code}.json`, 'utf8');
+    const maps = JSON.parse(near) as Around[];
+    expect(maps).toHaveLength(data.frames.length);
+    for (const { unit, land, lakes } of maps) {
+      expect(unit).toBeGreaterThan(0);
+      expect(land.length).toBeGreaterThan(0);
+      for (const ring of [...land, ...lakes]) {
+        expect(ring.length % 2).toBe(0);
+        expect(ring.length).toBeGreaterThanOrEqual(6);
+        expect(ring.every(Number.isInteger)).toBe(true);
+      }
+    }
+    size += gzipSync(near).byteLength;
     expect(size + terrain).toBeLessThan(BUDGET);
   });
 

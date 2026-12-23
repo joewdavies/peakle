@@ -12,6 +12,7 @@ import {
   ClueCard,
   ClueRow,
   countriesMap,
+  EndDialog,
   GameLayout,
   GameResultSection,
   GameStatus,
@@ -117,6 +118,7 @@ function Game({ day, country, data }: Puzzle) {
     endRevealDone,
     finishReveal,
     resultRef,
+    restoredFinished,
   } = useDailyGame({ answer: country, history, day });
   useGameEvents(gameStatus, guessCount);
 
@@ -175,6 +177,17 @@ function Game({ day, country, data }: Puzzle) {
 
   const hasRivers = data.frames.some((f) => f.rivers.coordinates.length);
 
+  const share = (
+    <ResultShare
+      directionOnly
+      history={history}
+      measure={(saved) => {
+        const place = decodeTap(saved);
+        return place ? measure(place, data) : null;
+      }}
+    />
+  );
+
   return (
     <GameLayout
       header={
@@ -200,16 +213,7 @@ function Game({ day, country, data }: Puzzle) {
                 guessCount={guessCount}
                 detail={`${height(data, language)} · ${name}`}
                 showFlag={false}
-                share={
-                  <ResultShare
-                    directionOnly
-                    history={history}
-                    measure={(saved) => {
-                      const place = decodeTap(saved);
-                      return place ? measure(place, data) : null;
-                    }}
-                  />
-                }
+                share={share}
               />
               <PeakReveal
                 data={data}
@@ -295,6 +299,15 @@ function Game({ day, country, data }: Puzzle) {
         endRevealDone={endRevealDone}
         onFinalRevealDone={finishReveal}
         directionOnly
+      />
+
+      <EndDialog
+        gameStatus={gameStatus}
+        ready={revealed && !restoredFinished}
+        resultRef={resultRef}
+        headline={data.summit.names[language]}
+        score={`${guessCount}/${MAX_TAPS}`}
+        share={share}
       />
     </GameLayout>
   );

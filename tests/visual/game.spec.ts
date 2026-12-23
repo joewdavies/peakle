@@ -8,10 +8,13 @@ import {
 } from '@joewdavies/minigame-kit/playwright';
 import {
   dataFor,
+  drawn,
   map,
   MISSES,
   model,
   pixelOf,
+  endAt,
+  endDialog,
   tapAt as tap,
 } from '../e2e/peakle';
 
@@ -23,19 +26,14 @@ async function open(page: Page, theme: 'light' | 'dark', code: string) {
     route.fulfill({ json: [{ code, difficulty: 1 }] }),
   );
   await page.goto('./');
-  await expect(map(page).locator('.peak-land').first()).toBeAttached();
+  await drawn(page);
 }
 
 /** The hillshade is a separate download: wait until it can be painted. */
 const reliefLoaded = (page: Page) =>
-  page.evaluate(() =>
-    Promise.all(
-      [...document.querySelectorAll('.peak-relief')].map((picture) => {
-        const image = new Image();
-        image.src = picture.getAttribute('href')!;
-        return image.decode();
-      }),
-    ),
+  expect(page.getByTestId('land').first()).toHaveAttribute(
+    'data-relief',
+    'true',
   );
 
 for (const theme of ['light', 'dark'] as const) {
@@ -68,7 +66,7 @@ for (const theme of ['light', 'dark'] as const) {
     await settle(page);
     await shot(page, `${theme}-all-clues`);
 
-    await tap(page, 'CH', MISSES[5]!);
+    await endAt(page, 'CH', MISSES[5]!);
     await expect(model(page)).toBeVisible();
     await settle(page);
     await shot(page, `${theme}-lost`);
@@ -79,6 +77,11 @@ for (const theme of ['light', 'dark'] as const) {
     await settle(page);
     await shot(page, `${theme}-inset`);
     await tap(page, 'ES', dataFor('ES').summit);
+    await endDialog(page).waitFor();
+    await settle(page);
+    await shot(page, `${theme}-popup`);
+    await page.getByRole('button', { name: 'See result' }).click();
+    await expect(endDialog(page)).toHaveCount(0);
     await expect(model(page)).toBeVisible();
     await page.getByText('Map', { exact: true }).click();
     await reliefLoaded(page);

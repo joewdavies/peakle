@@ -14,14 +14,22 @@
   min-height: 0;
 }
 
-/* The reveal sits below the result card, with more room. */
-.peak-map-result .mgk-map-box {
+/* The reveal, map or 3D model, sits below the result card, with more room. */
+.peak-map-result .mgk-map-box,
+.peak-map-model {
   height: clamp(240px, calc(100svh - 360px), 460px);
 }
 
 /* The shared map's full screen needs its own height. */
 .peak-map .mgk-map-full .mgk-map-box {
   height: 100%;
+}
+
+/* The model's, where the shared map has its own. */
+.peak-buttons {
+  position: absolute;
+  top: var(--mantine-spacing-xs);
+  right: var(--mantine-spacing-xs);
 }
 
 /* The pins and names, over the canvas and moving with it. */

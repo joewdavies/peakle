@@ -1,4 +1,4 @@
-import { useMantineColorScheme } from '@mantine/core';
+import { useComputedColorScheme } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
   announce,
@@ -61,7 +61,7 @@ export function PeakMap({
   onTap,
 }: Props) {
   const { t, language } = useLanguage();
-  const { colorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme('light');
   const box = useRef<HTMLDivElement>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const playing = !result && !!onTap;
@@ -360,6 +360,7 @@ export function PeakMap({
                   {...imageBox(placed)}
                   data-testid="land"
                   data-around={around ? true : undefined}
+                  data-relief={shades.length > 0 || undefined}
                 />
                 {placed.frame.name && (
                   <text

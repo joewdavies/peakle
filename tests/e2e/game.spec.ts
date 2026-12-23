@@ -6,6 +6,8 @@ import {
 } from '@joewdavies/minigame-kit/playwright';
 import {
   dataFor,
+  endAt,
+  endDialog,
   guessButton,
   map,
   markers,
@@ -31,7 +33,7 @@ test('winning on the third guess: card and share text agree', async ({
   await open(page, 'CH');
   await tapAt(page, 'CH', MISSES[0]!);
   await tapAt(page, 'CH', MISSES[1]!);
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
 
   await expect(heading(page)).toHaveText('You won!');
   const result = page.getByRole('region', { name: 'Game result' });
@@ -54,7 +56,8 @@ test('winning on the third guess: card and share text agree', async ({
 
 test('six misses lose: card and share text agree', async ({ page }) => {
   await open(page, 'CH');
-  for (const place of MISSES) await tapAt(page, 'CH', place);
+  for (const place of MISSES.slice(0, 5)) await tapAt(page, 'CH', place);
+  await endAt(page, 'CH', MISSES[5]!);
   await expect(heading(page)).toHaveText('Game over');
   await expect(page.getByText('6/6', { exact: true })).toBeVisible();
   const lines = (await shared(page)).split('\n');
@@ -105,15 +108,30 @@ test('a pinch places no pin', async ({ page, browserName, hasTouch }) => {
   await expect(pin(page)).toHaveCount(0);
 });
 
+test('a double tap zooms, and leaves the pin where it was', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  const land = page.getByTestId('land').first();
+  const width = (await land.boundingBox())!.width;
+  const at = await pixelOf(page, 'CH', MISSES[0]!);
+  await map(page).dblclick({ position: at });
+  await expect
+    .poll(async () => (await land.boundingBox())!.width)
+    .toBeCloseTo(width * 2, 0);
+  await expect(pin(page)).toHaveCount(0);
+  await expect(markers(page)).toHaveCount(0);
+});
+
 test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
   await open(page, 'CH');
-  const clues = page.getByTestId('map');
+  const clues = page.locator('.peak-map');
   // The announcement repeats the words, so look for the clue's own row.
   const range = page.locator('.stat-clue-box', { hasText: 'Mountain range:' });
   const expected = ['', 'rivers', 'rivers', 'rivers relief', 'rivers relief'];
 
   await expect(clues).toHaveAttribute('data-clues', '');
-  await expect(page.locator('.peak-rivers, .peak-relief')).toHaveCount(0);
   for (const [i, shown] of expected.entries()) {
     await expect(range).toHaveCount(0);
     await tapAt(page, 'CH', MISSES[i]!);
@@ -125,7 +143,8 @@ test('clues arrive after misses 2, 4 and 5', async ({ page }) => {
 test('a tap outside the country is refused, not counted', async ({ page }) => {
   await open(page, 'CH');
   await map(page).click({ position: { x: 3, y: 3 } });
-  await map(page).click({ position: { x: 3, y: 3 } });
+  // Further off than the two taps of a double tap.
+  await map(page).click({ position: { x: 3, y: 60 } });
   await expect(page.getByText('Tap inside the country.')).toHaveCount(1);
   await expect(pin(page)).toHaveCount(0);
 });
@@ -190,14 +209,38 @@ test('a reload mid-game resumes it', async ({ page }) => {
   await page.reload();
   await expect(markers(page)).toHaveCount(2);
   await expect(page.getByText('3 / 6')).toBeVisible();
-  await expect(page.getByTestId('map')).toHaveAttribute('data-clues', 'rivers');
-  await tapAt(page, 'CH', swiss.summit);
+  await expect(page.locator('.peak-map')).toHaveAttribute(
+    'data-clues',
+    'rivers',
+  );
+  await endAt(page, 'CH', swiss.summit);
   await expect(heading(page)).toHaveText('You won!');
+});
+
+test('the end popup has the answer and the other games, once', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'CH');
+  await tapAt(page, 'CH', swiss.summit);
+  const popup = endDialog(page);
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText('Dufourspitze')).toBeVisible();
+  await expect(popup.getByText('1/6')).toBeVisible();
+  for (const game of ['Trainle', 'Statle', 'Crossworld'])
+    await expect(popup.getByRole('link', { name: game })).toBeVisible();
+  await popup.getByRole('button', { name: 'See result' }).click();
+  await expect(popup).toHaveCount(0);
+
+  await page.reload();
+  await expect(heading(page)).toHaveText('You won!');
+  await page.waitForTimeout(500);
+  await expect(popup).toHaveCount(0);
 });
 
 test('a finished game shows its result on reload', async ({ page }) => {
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(heading(page)).toHaveText('You won!');
   await page.reload();
   await expect(heading(page)).toHaveText('You won!');
@@ -223,7 +266,7 @@ test('the 3D model turns, pauses and gives way to the map', async ({
     };
   });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(model(page)).toBeVisible();
   const pause = page.getByRole('button', { name: 'Pause rotation' });
   const start = page.getByRole('button', { name: 'Start rotation' });
@@ -273,7 +316,7 @@ const spread = async (page: import('@playwright/test').Page) => {
 test('the model zooms with its buttons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(model(page)).toBeVisible();
   const before = await spread(page);
   await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -286,7 +329,7 @@ test('the wheel zooms the model, without a key', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'needs a mouse');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(model(page)).toBeVisible();
   const before = await spread(page);
   const box = (await model(page).boundingBox())!;
@@ -316,12 +359,12 @@ test('at the end the map names towns and zooms with its buttons', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await page.getByText('Map', { exact: true }).click();
   const towns = page.locator('.peak-town');
   await expect(towns.first()).toBeVisible();
   expect(await towns.count()).toBeLessThanOrEqual(5);
-  const land = page.locator('.peak-land').first();
+  const land = page.getByTestId('land').first();
   const width = (await land.boundingBox())!.width;
 
   await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -343,9 +386,9 @@ test('at the end the map zooms with the wheel, pans, and names places', async ({
   test.skip(hasTouch, 'needs a mouse');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await page.getByText('Map', { exact: true }).click();
-  const land = page.locator('.peak-land').first();
+  const land = page.getByTestId('land').first();
   await expect(land).toBeVisible();
 
   // Zoomed in on the summit, the places around it are named too.
@@ -374,7 +417,7 @@ test('the model names the country on each side of the border', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'ZA');
-  await tapAt(page, 'ZA', dataFor('ZA').summit);
+  await endAt(page, 'ZA', dataFor('ZA').summit);
   await expect(model(page)).toBeVisible();
   const side = (name: string) =>
     page.locator('.peak-country[style*="opacity: 1"]', { hasText: name });
@@ -389,7 +432,7 @@ test('two fingers zoom the model', async ({ page, browserName, hasTouch }) => {
   test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(model(page)).toBeVisible();
   await model(page).scrollIntoViewIfNeeded();
   const before = await spread(page);
@@ -414,7 +457,7 @@ test('two fingers zoom the model', async ({ page, browserName, hasTouch }) => {
 test('with reduced motion the model waits to be started', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(
     page.getByRole('button', { name: 'Start rotation' }),
   ).toBeVisible();
@@ -423,7 +466,7 @@ test('with reduced motion the model waits to be started', async ({ page }) => {
 test('without the model the result shows the map', async ({ page }) => {
   await page.route('**/data/terrain/*', (route) => route.abort());
   await open(page, 'CH');
-  await tapAt(page, 'CH', swiss.summit);
+  await endAt(page, 'CH', swiss.summit);
   await expect(page.getByTestId('spike')).toBeAttached();
   await expect(page.getByRole('radio')).toHaveCount(0);
 });
@@ -462,7 +505,7 @@ for (const [code, language] of [
       await row.waitFor();
       await expectWithoutScrolling(page, game, row, guessButton(page));
     }
-    await tapAt(page, code, places[5]!);
+    await endAt(page, code, places[5]!);
     const result = page.getByRole('region', {
       name: language === 'de' ? 'Spielergebnis' : 'Game result',
     });
@@ -479,7 +522,16 @@ for (const theme of ['light', 'dark'] as const) {
   test(`no accessibility violations, ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
     await open(page, 'ES');
-    const check = async () =>
+    const check = async () => {
+      // A name on the model that is still fading reads as faint.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished.catch(() => {})),
+        ),
+      );
       expect(
         (
           await new AxeBuilder({ page })
@@ -487,8 +539,13 @@ for (const theme of ['light', 'dark'] as const) {
             .analyze()
         ).violations,
       ).toEqual([]);
+    };
     await check();
     await tapAt(page, 'ES', dataFor('ES').summit);
+    await expect(endDialog(page)).toBeVisible();
+    await check();
+    await page.getByRole('button', { name: 'See result' }).click();
+    await expect(endDialog(page)).toHaveCount(0);
     await expect(model(page)).toBeVisible();
     await check();
     await page.getByText('Map', { exact: true }).click();

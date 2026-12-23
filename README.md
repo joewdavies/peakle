@@ -62,7 +62,7 @@ Portugal, the United States), that territory is drawn as an inset.
 <details>
 <summary><b>Zoom and keyboard controls</b></summary>
 
-Pinch or use the buttons to zoom. With a keyboard, select the map and use:
+Pinch, double tap or use the buttons to zoom. With a keyboard, select the map and use:
 
 | Key                                                 | Action                   |
 | --------------------------------------------------- | ------------------------ |
@@ -129,6 +129,7 @@ pipeline/.venv/Scripts/activate          # or: source pipeline/.venv/bin/activat
 pip install -r pipeline/requirements.txt
 python pipeline/fetch.py --refresh       # downloads into pipeline/cache
 python pipeline/build.py                 # writes public/data and report.md
+python pipeline/around.py                # the land and lakes around each country
 npm test
 ```
 
@@ -146,7 +147,7 @@ when it does.
 
 | Data                                                           | Source                                                                                                       | Licence                                                                                             |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Borders and rivers                                             | [Natural Earth](https://www.naturalearthdata.com/) 1:10m                                                     | Public domain                                                                                       |
+| Borders, rivers, lakes                                         | [Natural Earth](https://www.naturalearthdata.com/) 1:10m                                                     | Public domain                                                                                       |
 | Summits, heights, ranges, names                                | [Wikidata](https://www.wikidata.org/)                                                                        | CC0                                                                                                 |
 | Cross-check only (not shipped)                                 | [List of elevation extremes by country](https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country) | CC BY-SA                                                                                            |
 | Relief shading and 3D summits                                  | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (Mapzen)                                | Open data, [attribution required](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |

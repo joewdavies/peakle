@@ -1,5 +1,5 @@
 // Where Peakle's map starts, and how far it zooms and pans.
-import { HOME_VIEW, type MapView } from '@joewdavies/minigame-kit';
+import type { MapView } from '@joewdavies/minigame-kit';
 
 /** Out far enough to see the neighbours, in to the summit's own valley. */
 export const ZOOM = [0.6, 8] as const;
@@ -15,7 +15,7 @@ export function homeFor(
   width: number,
   height: number,
 ): MapView {
-  if (inset) return HOME_VIEW;
+  if (inset) return { k: 1, x: 0, y: 0 };
   const k = result ? 0.75 : 0.9;
   return { k, x: (width * (1 - k)) / 2, y: (height * (1 - k)) / 2 };
 }
