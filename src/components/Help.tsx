@@ -62,8 +62,8 @@ const TERRAIN_CREDITS = [
   'New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)',
   'Norway terrain data © Kartverket',
   'United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved',
-  'United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.',
-].join('; ');
+  'United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey',
+];
 
 function About() {
   const { t } = useLanguage();
@@ -96,8 +96,10 @@ function About() {
         </Anchor>{' '}
         (ODbL), <Anchor href="https://overturemaps.org/">Overture Maps</Anchor>.
       </Text>
-      <Text size="xs" c="dimmed" lang="en">
-        {TERRAIN_CREDITS}
+      <Text className="notices" size="sm" ta="left" component="ul" lang="en">
+        {TERRAIN_CREDITS.map((notice) => (
+          <li key={notice}>{notice}.</li>
+        ))}
       </Text>
       <Text size="sm">
         {t(
