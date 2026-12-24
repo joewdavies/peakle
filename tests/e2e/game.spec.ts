@@ -626,3 +626,49 @@ for (const theme of ['light', 'dark'] as const) {
     await check();
   });
 }
+
+for (const [name, spoil] of [
+  [
+    'blocked',
+    () =>
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() {
+          throw new DOMException('blocked', 'SecurityError');
+        },
+      }),
+  ],
+  [
+    'full',
+    () => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError');
+      };
+    },
+  ],
+  [
+    'damaged',
+    () =>
+      localStorage.setItem(
+        'peakleHistory.v1',
+        '{"v":1,"items":[null,{"date":"2026-12-22"}]}',
+      ),
+  ],
+] as const) {
+  test(`the game opens and plays with browser storage ${name}`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(spoil);
+    await open(page, 'CH');
+    await tapAt(page, 'CH', MISSES[0]!);
+    await endAt(page, 'CH', swiss.summit);
+    await expect(heading(page)).toHaveText('You won!');
+    await page.getByRole('button', { name: 'Open stats' }).click();
+    await expect(
+      page.getByRole('dialog', { name: 'Statistics' }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
