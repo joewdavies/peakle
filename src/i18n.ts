@@ -5,6 +5,24 @@ type Row = [en: string, es: string, fr: string, de: string];
 
 const rows: Row[] = [
   [
+    'Peakle is a free daily geography game. Find the country’s highest point on the map, in up to 6 tries.',
+    'Peakle es un juego de geografía diario y gratuito. Encuentra en el mapa el punto más alto del país, en 6 intentos como máximo.',
+    'Peakle est un jeu de géographie quotidien et gratuit. Trouvez sur la carte le point culminant du pays, en 6 essais maximum.',
+    'Peakle ist ein kostenloses tägliches Geografiespiel. Finde den höchsten Punkt des Landes auf der Karte, in höchstens 6 Versuchen.',
+  ],
+  [
+    'Place your pin and guess. Each miss shows which direction the summit is in, and more clues appear as you go, such as the main rivers, relief shading and the mountain range.',
+    'Coloca tu marcador y prueba. Cada fallo muestra en qué dirección está la cima, y van apareciendo más pistas, como los ríos principales, el relieve sombreado y la cordillera.',
+    'Placez votre repère et tentez votre chance. Chaque erreur indique dans quelle direction se trouve le sommet, et d’autres indices apparaissent au fil des essais, comme les principaux cours d’eau, le relief ombré et le massif.',
+    'Setze deine Markierung und rate. Jeder Fehlversuch zeigt, in welcher Richtung der Gipfel liegt, und nach und nach kommen weitere Hinweise hinzu, zum Beispiel die wichtigsten Flüsse, die Schummerung und das Gebirge.',
+  ],
+  [
+    'Everyone gets the same country, and a new one arrives at midnight.',
+    'Todos reciben el mismo país, y a medianoche llega uno nuevo.',
+    'Tout le monde reçoit le même pays, et un nouveau arrive à minuit.',
+    'Alle bekommen dasselbe Land, und um Mitternacht kommt ein neues.',
+  ],
+  [
     "Find today's highest point!",
     '¡Encuentra el punto más alto de hoy!',
     'Trouvez le point culminant du jour !',

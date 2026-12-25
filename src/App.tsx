@@ -198,6 +198,15 @@ function Game({ day, country, data }: Puzzle) {
         name,
       )}
       playing={!over}
+      about={[
+        t(
+          'Peakle is a free daily geography game. Find the country’s highest point on the map, in up to 6 tries.',
+        ),
+        t(
+          'Place your pin and guess. Each miss shows which direction the summit is in, and more clues appear as you go, such as the main rivers, relief shading and the mountain range.',
+        ),
+        t('Everyone gets the same country, and a new one arrives at midnight.'),
+      ]}
     >
       {revealed ? (
         <>
